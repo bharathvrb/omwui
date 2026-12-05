@@ -96,6 +96,53 @@ angular.module('omwPortal')
             }
         };
     }])
+    // Glass that leans toward the pointer: sets --tilt-x / --tilt-y (degrees) and --glare-x / --glare-y (where the light
+    // catches it) on the element, following the pointer anywhere over its parent. Off for touch and reduced motion.
+    .directive('omwTilt', ['$window', function($window) {
+        var MAX_X = 5;
+        var MAX_Y = 7;
+        return {
+            restrict: 'A',
+            link: function(scope, element) {
+                var card = element[0];
+                var area = card.parentElement;
+                var query = $window.matchMedia;
+                if (!area || !query || query('(prefers-reduced-motion: reduce)').matches || query('(hover: none)').matches) return;
+                var frame = 0;
+                var pending = null;
+                function clamp(value) { return Math.max(-1, Math.min(1, value)); }
+                function paint() {
+                    frame = 0;
+                    if (!pending) return;
+                    var box = card.getBoundingClientRect();
+                    var x = clamp((pending.x - (box.left + box.width / 2)) / (area.clientWidth / 2 || 1));
+                    var y = clamp((pending.y - (box.top + box.height / 2)) / (area.clientHeight / 2 || 1));
+                    card.style.setProperty('--tilt-x', (-y * MAX_X).toFixed(2) + 'deg');
+                    card.style.setProperty('--tilt-y', (x * MAX_Y).toFixed(2) + 'deg');
+                    card.style.setProperty('--glare-x', (50 + x * 55).toFixed(1) + '%');
+                    card.style.setProperty('--glare-y', (35 + y * 65).toFixed(1) + '%');
+                    card.classList.add('is-tilting');
+                    pending = null;
+                }
+                function onMove(event) {
+                    pending = { x: event.clientX, y: event.clientY };
+                    if (!frame) frame = $window.requestAnimationFrame(paint);
+                }
+                function onLeave() {
+                    pending = null;
+                    card.classList.remove('is-tilting');
+                    ['--tilt-x', '--tilt-y', '--glare-x', '--glare-y'].forEach(function(name) { card.style.removeProperty(name); });
+                }
+                area.addEventListener('pointermove', onMove, { passive: true });
+                area.addEventListener('pointerleave', onLeave);
+                scope.$on('$destroy', function() {
+                    area.removeEventListener('pointermove', onMove);
+                    area.removeEventListener('pointerleave', onLeave);
+                    if (frame) $window.cancelAnimationFrame(frame);
+                });
+            }
+        };
+    }])
     // A pop-up built on the native <dialog>: the browser traps focus, closes it on Escape and dims the page.
     //   <dialog class="omw-dialog" omw-dialog="state.open">…</dialog>
     // Setting the expression to true opens it; closing it any way (Escape, the backdrop, a close button that sets

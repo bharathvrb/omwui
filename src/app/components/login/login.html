@@ -2,7 +2,7 @@
   <div class="omw-login-bg" aria-hidden="true">
     <span class="omw-aurora omw-aurora-1"></span><span class="omw-aurora omw-aurora-2"></span>
   </div>
-  <canvas class="omw-paint" omw-paint-sky aria-hidden="true"></canvas>
+  <canvas class="omw-paint" omw-paint-sky="signingIn || localSigningIn" aria-hidden="true"></canvas>
 
   <header class="omw-login-top">
     <omw-brand-logo></omw-brand-logo>
@@ -11,8 +11,8 @@
     </button>
   </header>
 
-  <section class="omw-login-card" aria-labelledby="signin-title">
-    <omw-orion-mark class="omw-mark-tile omw-mark-lg"></omw-orion-mark>
+  <section class="omw-login-card" omw-tilt aria-labelledby="signin-title">
+    <omw-orion-mark class="omw-login-mark" variant="paint"></omw-orion-mark>
     <h1 id="signin-title">{{team.name}}</h1>
     <p class="omw-login-sub">{{team.tagline}}</p>
 

@@ -51,6 +51,7 @@ angular.module('omwPortal')
         };
     }])
     // The Orion Middleware mark: the Orion constellation, its six brightest stars in the six Comcast colours.
+    // variant="paint" (sign-in) has no tile: the lines trace themselves in and each star pops in with a glow.
     .directive('omwOrionMark', [function() {
         var STARS = [
             { id: 'meissa', x: 50, y: 12, r: 2.6, tone: 'yellow' },
@@ -69,22 +70,31 @@ angular.module('omwPortal')
         var byId = {};
         STARS.forEach(function(star) { byId[star.id] = star; });
 
-        var SVG = '<svg viewBox="0 0 100 120" focusable="false" aria-hidden="true">' +
-            LINES.map(function(pair) {
-                var a = byId[pair[0]];
-                var b = byId[pair[1]];
-                return '<line class="omw-orion-line" x1="' + a.x + '" y1="' + a.y + '" x2="' + b.x + '" y2="' + b.y + '"/>';
-            }).join('') +
-            STARS.map(function(star) {
-                return '<circle class="omw-orion-core tone-' + star.tone + '" cx="' + star.x + '" cy="' + star.y + '" r="' + (star.r * 1.6).toFixed(1) + '"/>';
-            }).join('') +
-            '</svg>';
+        function svg(paint) {
+            return '<svg viewBox="0 0 100 120" focusable="false" aria-hidden="true">' +
+                LINES.map(function(pair, index) {
+                    var a = byId[pair[0]];
+                    var b = byId[pair[1]];
+                    return '<line class="omw-orion-line" x1="' + a.x + '" y1="' + a.y + '" x2="' + b.x + '" y2="' + b.y + '"' +
+                        (paint ? ' pathLength="1" style="--i:' + index + '"' : '') + '/>';
+                }).join('') +
+                STARS.map(function(star, index) {
+                    var r = star.r * 1.6;
+                    var at = ' cx="' + star.x + '" cy="' + star.y + '"';
+                    var order = paint ? ' style="--i:' + index + '"' : '';
+                    return (paint ? '<circle class="omw-orion-halo tone-' + star.tone + '"' + at + ' r="' + (r * 2.4).toFixed(1) + '"' + order + '/>' : '') +
+                        '<circle class="omw-orion-core tone-' + star.tone + '"' + at + ' r="' + r.toFixed(1) + '"' + order + '/>';
+                }).join('') +
+                '</svg>';
+        }
 
         return {
             restrict: 'E',
-            link: function(scope, element) {
+            link: function(scope, element, attrs) {
+                var paint = attrs.variant === 'paint';
                 element[0].classList.add('omw-orion-mark');
-                element[0].innerHTML = SVG;
+                if (paint) element[0].classList.add('omw-orion-paint');
+                element[0].innerHTML = svg(paint);
             }
         };
     }]);

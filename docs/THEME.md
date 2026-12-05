@@ -20,7 +20,8 @@ build if a colour value is written into it.
 Rules:
 
 - **Solid colours only.** Brand colours are never blended into each other. The six appear together only
-  as the brand stripe (`--brand-stripe`, six hard-edged bands) at the top of the page and on the sign-in card.
+  as the brand stripe (`--brand-stripe`, six hard-edged bands): in the footer, under the sign-in button on hover,
+  and twice round the sign-in card's rim, where the bands slowly circle the edge.
 - **One colour per area.** Each area of the catalog owns one tone. Add `tone-blue`, `tone-red` and so on to an
   element; it sets `--tone` (the solid colour), `--tone-text` (readable text in that colour), `--on-tone`
   (icon colour on a solid tile) and `--tone-soft` (a tint for backgrounds).
@@ -29,9 +30,14 @@ Rules:
 - **Everything else is neutral.** Surfaces, borders and text use the neutral tokens (`--surface`, `--border`,
   `--text`, `--text-muted`…), which switch for dark mode.
 - **The sign-in page is a blue sky, painted live.** Its `--login-*` tokens are tints of Comcast blue only: a
-  light-blue gradient, a blue dot grid, two soft blue glows and a frosted card with a blue-tinted shadow (deep navy
-  in dark mode). Over it, `omw-paint-sky` paints ribbons in the six brand colours, which it reads from the
-  `--brand-*` variables at run time; the script itself holds no colour (a test checks).
+  light-blue gradient, a blue dot grid and two soft blue glows (deep navy in dark mode). Over it, `omw-paint-sky`
+  paints ribbons in the six brand colours, which it reads from the `--brand-*` variables at run time; the script
+  itself holds no colour (a test checks).
+- **The sign-in card is glass in the stream.** It is see-through frosted glass (`--login-glass`, `--login-edge`)
+  with no solid colour blocks of its own. The paint pours out of its edge when the page opens, flows round it like
+  water round a stone, and rushes outwards when sign-in starts. The card leans toward the pointer with a soft
+  glare (`--login-glare`; off with reduced motion or touch), and the Orion constellation draws itself in
+  (`--login-line`), each star in its brand colour.
 
 ## Type, shape, depth
 

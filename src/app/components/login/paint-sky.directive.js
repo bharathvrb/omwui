@@ -1,10 +1,12 @@
 'use strict';
 
 // The sign-in sky, painted live in the six Comcast colours.
-//  * When the page opens, ribbons of paint burst out from behind the card, then settle into a slow current.
+//  * When the page opens, ribbons of paint pour out from the card's edges, then settle into a slow current
+//    that flows around the card like water around a stone.
 //  * They keep flowing and twisting like silk, then thin out and re-appear somewhere else.
 //  * The pointer is a brush: moving it paints a trail through the spectrum and swirls the ribbons around it.
 //  * A click or tap on the sky splashes all six colours from that point.
+//  * omw-paint-sky="expression": when it turns true (signing in), the paint rushes outwards.
 // Colours come from the theme (--brand-*), never from this file. With reduced motion it paints one still picture.
 angular.module('omwPortal')
     .directive('omwPaintSky', ['$window', function($window) {
@@ -13,7 +15,7 @@ angular.module('omwPortal')
 
         return {
             restrict: 'A',
-            link: function(scope, element) {
+            link: function(scope, element, attrs) {
                 var canvas = element[0];
                 var ctx = canvas.getContext ? canvas.getContext('2d') : null;
                 var host = canvas.parentElement;
@@ -41,6 +43,9 @@ angular.module('omwPortal')
                 var clock = 0;
                 var lastFrame = 0;
                 var handle = null;
+                var card = null;       // the sign-in card, as an obstacle in the current
+                var frames = 0;
+                var rushing = 0;       // 1 when sign-in starts, easing back to 0
 
                 // ---------- Theme and size ----------
                 function readTheme() {
@@ -62,6 +67,26 @@ angular.module('omwPortal')
                     canvas.height = Math.round(height * ratio);
                     unit = Math.max(0.65, Math.min(1.3, Math.min(width, height) / 820));
                     edges = null;
+                    measureCard();
+                }
+
+                function measureCard() {
+                    var element = host.querySelector('.omw-login-card');
+                    var rect = element ? element.getBoundingClientRect() : null;
+                    if (!rect || !rect.width) {
+                        card = null;
+                        return;
+                    }
+                    var box = host.getBoundingClientRect();
+                    card = { x: rect.left - box.left + rect.width / 2, y: rect.top - box.top + rect.height / 2,
+                        hw: rect.width / 2 + 10, hh: rect.height / 2 + 10 };
+                }
+
+                // How far a point is from the card's edge: negative inside it.
+                function gapToCard(x, y) {
+                    var ex = Math.abs(x - card.x) - card.hw;
+                    var ey = Math.abs(y - card.y) - card.hh;
+                    return ex > 0 && ey > 0 ? Math.sqrt(ex * ex + ey * ey) : Math.max(ex, ey);
                 }
 
                 // ---------- The current: a smooth angle field that drifts over time ----------
@@ -106,27 +131,38 @@ angular.module('omwPortal')
                     return width < 720 ? 12 : width < 1100 ? 18 : 24;
                 }
 
-                function cardCentre() {
-                    var card = host.querySelector('.omw-login-card');
-                    var box = host.getBoundingClientRect();
-                    var rect = card ? card.getBoundingClientRect() : null;
-                    return rect && rect.width ? {
-                        x: rect.left - box.left + rect.width / 2, y: rect.top - box.top + rect.height / 2,
-                        rx: rect.width * 0.42, ry: rect.height * 0.42
-                    } : { x: width / 2, y: height / 2, rx: 160, ry: 160 };
+                // Where a ray from the card's centre leaves the card.
+                function cardEdge(angle) {
+                    var c = Math.cos(angle);
+                    var n = Math.sin(angle);
+                    if (!card) return { x: width / 2 + c * 160, y: height / 2 + n * 160 };
+                    var t = Math.min(card.hw / Math.max(Math.abs(c), 1e-6), card.hh / Math.max(Math.abs(n), 1e-6));
+                    return { x: card.x + c * t, y: card.y + n * t };
                 }
 
-                // Opening: every ribbon starts at the card's edge and shoots outwards, a moment apart.
+                // Opening: every ribbon starts at the card's edge and pours outwards, a moment apart.
                 function burstFromCard() {
-                    var centre = cardCentre();
                     var count = ribbonCount();
                     ribbons = [];
                     for (var i = 0; i < count; i++) {
                         var angle = i / count * Math.PI * 2 + (Math.random() - 0.5) * 0.3;
+                        var edge = cardEdge(angle);
                         var r = ribbon(i % TONES.length, 'current');
-                        launch(r, centre.x + Math.cos(angle) * centre.rx, centre.y + Math.sin(angle) * centre.ry, angle, 3.2);
+                        launch(r, edge.x, edge.y, angle, 3.2);
                         r.wait = i * 1.2;
                         ribbons.push(r);
+                    }
+                }
+
+                // Signing in: the whole painting rushes outwards from the card, with a splash from every side.
+                function rush() {
+                    rushing = 1;
+                    for (var i = 0; i < 12; i++) {
+                        var angle = i / 12 * Math.PI * 2;
+                        var edge = cardEdge(angle);
+                        var r = ribbon(i % TONES.length, 'splash');
+                        launch(r, edge.x, edge.y, angle, 5);
+                        marks.push(r);
                     }
                 }
 
@@ -136,6 +172,7 @@ angular.module('omwPortal')
                     for (var attempt = 0; attempt < 4; attempt++) {
                         var x = Math.random() * width;
                         var y = Math.random() * height;
+                        if (card && gapToCard(x, y) < 90 * unit && attempt < 3) continue;
                         launch(r, x, y, flow(x, y), 0);
                         for (var s = 0; s < r.length && !r.dying; s++) step(r, 1);
                         if (!r.dying) break;
@@ -175,7 +212,46 @@ angular.module('omwPortal')
                                 ty += dx / distance * force;
                             }
                         }
-                        var steer = Math.min(1, 0.035 * k);
+                        // The card is a stone in the stream: near it, the part of the current heading into it is
+                        // turned along its edge, and anything that strays inside is pushed back out.
+                        var grip = 0;
+                        if (card) {
+                            var gap = gapToCard(r.x, r.y);
+                            var room = 90 * unit;
+                            if (gap < room) {
+                                var ox = r.x - card.x;
+                                var oy = r.y - card.y;
+                                var ex = Math.abs(ox) - card.hw;
+                                var ey = Math.abs(oy) - card.hh;
+                                var nx = 0;
+                                var ny = 0;
+                                if (ex > 0 && ey > 0) {
+                                    nx = ex * (ox < 0 ? -1 : 1) / gap;
+                                    ny = ey * (oy < 0 ? -1 : 1) / gap;
+                                } else if (ex > ey) {
+                                    nx = ox < 0 ? -1 : 1;
+                                } else {
+                                    ny = oy < 0 ? -1 : 1;
+                                }
+                                grip = Math.pow(1 - Math.max(0, gap) / room, 2);
+                                var into = tx * nx + ty * ny;
+                                if (into < 0) {
+                                    tx -= into * nx * grip * 1.4;
+                                    ty -= into * ny * grip * 1.4;
+                                }
+                                var lift = grip * r.speed * (gap < 0 ? 2.5 : 0.7);
+                                tx += nx * lift;
+                                ty += ny * lift;
+                            }
+                        }
+                        // Signing in: every ribbon curves away from the card and speeds off the page.
+                        if (rushing) {
+                            var centre = card || { x: width / 2, y: height / 2 };
+                            var away = Math.atan2(r.y - centre.y, r.x - centre.x);
+                            tx += Math.cos(away) * r.speed * 9 * rushing;
+                            ty += Math.sin(away) * r.speed * 9 * rushing;
+                        }
+                        var steer = Math.min(1, (0.035 + grip * 0.12 + rushing * 0.06) * k);
                         r.vx += (tx - r.vx) * steer;
                         r.vy += (ty - r.vy) * steer;
                         r.x += r.vx * k;
@@ -329,6 +405,7 @@ angular.module('omwPortal')
                 }
 
                 function update(k) {
+                    if (rushing) rushing = Math.max(0, rushing - 0.011 * k);
                     ribbons.forEach(function(r) {
                         if (!step(r, k)) relaunch(r);
                     });
@@ -340,6 +417,8 @@ angular.module('omwPortal')
 
                 function loop(now) {
                     handle = $window.requestAnimationFrame(loop);
+                    // The card settles into place (and tilts), so look at where it is now and then.
+                    if (++frames % 45 === 0) measureCard();
                     var k = lastFrame ? Math.min(2.5, (now - lastFrame) / STEP_MS) : 1;
                     lastFrame = now;
                     clock += k * STEP_MS;
@@ -374,6 +453,11 @@ angular.module('omwPortal')
                         event.target.closest('.omw-login-card, .omw-login-top, dialog, button, a, input'));
                 }
                 function onMove(event) {
+                    // Over the card (or the top bar, or a pop-up) the brush lifts and the paint stops swirling.
+                    if (!onSky(event)) {
+                        if (pointer.inside) onLeave();
+                        return;
+                    }
                     var point = local(event);
                     pointer.x = point.x;
                     pointer.y = point.y;
@@ -408,6 +492,11 @@ angular.module('omwPortal')
                     paintStill();
                 } else {
                     burstFromCard();
+                    if (attrs.omwPaintSky) {
+                        scope.$watch(attrs.omwPaintSky, function(on, was) {
+                            if (on && !was) rush();
+                        });
+                    }
                     host.addEventListener('pointermove', onMove, { passive: true });
                     host.addEventListener('pointerleave', onLeave);
                     host.addEventListener('pointerdown', onDown);
