@@ -1,0 +1,88 @@
+<div class="omw-page omw-tools" omw-pointer-glow>
+  <header class="omw-page-head">
+    <div class="omw-page-title">
+      <h1>Tools</h1>
+      <p class="omw-page-sub">{{total}} tools across {{categories.length}} areas</p>
+    </div>
+    <label class="omw-search-field omw-search-lg">
+      <i class="bi bi-search" aria-hidden="true"></i>
+      <span class="omw-visually-hidden">Filter tools</span>
+      <input type="search" ng-model="filter.text" ng-model-options="{ debounce: 120 }" placeholder="Filter by name, tag or system" maxlength="80" autocomplete="off">
+    </label>
+  </header>
+
+  <div class="omw-tools-layout">
+    <nav class="omw-rail" aria-label="Areas">
+      <a ng-repeat="item in rail track by item.id" ng-href="{{item.href}}" ng-class="['tone-' + item.tone, {'is-active': area === item.id}]"
+         ng-attr-aria-current="{{area === item.id ? 'page' : undefined}}">
+        <i class="bi omw-rail-icon" ng-class="item.icon" aria-hidden="true"></i>
+        <span class="omw-rail-label">{{item.label}}</span>
+        <span class="omw-rail-count">{{item.count}}</span>
+      </a>
+      <p class="omw-label omw-rail-heading">Areas</p>
+      <a ng-repeat="item in areas track by item.id" ng-href="{{item.href}}" ng-class="['tone-' + item.tone, {'is-active': area === item.id}]"
+         ng-attr-aria-current="{{area === item.id ? 'page' : undefined}}">
+        <span class="omw-rail-swatch" aria-hidden="true"></span>
+        <span class="omw-rail-label">{{item.label}}</span>
+        <span class="omw-rail-count">{{item.count}}</span>
+      </a>
+    </nav>
+
+    <section class="omw-tools-main" aria-labelledby="area-title">
+      <div class="omw-area-banner" ng-class="'tone-' + current.tone">
+        <span class="omw-icon-tile omw-icon-xl" aria-hidden="true"><i class="bi" ng-class="current.icon"></i></span>
+        <div class="omw-area-text">
+          <h2 id="area-title">{{current.label}}</h2>
+          <p>{{current.description}}</p>
+        </div>
+        <span class="omw-area-count" role="status">
+          <strong>{{matchCount}}</strong>
+          <span>{{matchCount === 1 ? 'tool' : 'tools'}}{{filter.text ? (matchCount === 1 ? ' matches' : ' match') : ''}}</span>
+        </span>
+        <i class="bi omw-area-watermark" ng-class="current.icon" aria-hidden="true"></i>
+      </div>
+
+      <div class="omw-tool-section" ng-repeat="group in groups track by (group.category ? group.category.id : 'all')">
+        <header class="omw-section-head" ng-if="group.category">
+          <span class="omw-rail-swatch" ng-class="'tone-' + group.category.tone" aria-hidden="true"></span>
+          <h3>{{group.category.label}}</h3>
+          <span class="omw-section-count">{{group.links.length}}</span>
+          <a class="omw-link" ng-href="#!/tools/{{group.category.id}}">Open area <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+        </header>
+        <div class="omw-card-grid">
+          <article class="omw-tool-card" ng-repeat="link in group.links track by link.id"
+                   ng-class="['tone-' + link.category.tone, {'is-soon': !link.linked, 'is-featured': showFeatured && link.featured}]">
+            <button type="button" class="omw-tool-card-open" ng-click="open(link)"
+                    title="{{link.linked ? link.url : 'Not linked yet: add its url in src/portal-links.js'}}">
+              <span class="omw-icon-tile omw-icon-lg" aria-hidden="true"><i class="bi" ng-class="link.icon"></i></span>
+              <strong>{{link.title}}<span class="omw-visually-hidden">{{link.linked ? ', opens in a new tab' : ', coming soon'}}</span></strong>
+              <span class="omw-tool-card-desc">{{link.description}}</span>
+              <span class="omw-tool-card-foot">
+                <span class="omw-mono" ng-if="link.linked">{{link.host}}</span>
+                <span class="omw-soon" ng-if="!link.linked">Soon</span>
+                <span class="omw-tool-card-area" ng-if="!group.category && area !== link.category.id">{{link.category.label}}</span>
+                <i class="bi bi-box-arrow-up-right omw-tool-card-go" ng-if="link.linked" aria-hidden="true"></i>
+              </span>
+            </button>
+            <button type="button" class="omw-star" ng-click="togglePin(link)" ng-class="{'is-on': isPinned(link)}"
+                    aria-pressed="{{isPinned(link)}}" aria-label="Favorite {{link.title}}" title="{{isPinned(link) ? 'Remove from favorites' : 'Add to favorites'}}">
+              <i class="bi" ng-class="isPinned(link) ? 'bi-star-fill' : 'bi-star'" aria-hidden="true"></i>
+            </button>
+          </article>
+        </div>
+      </div>
+
+      <div class="omw-empty omw-empty-page" ng-if="!groups.length">
+        <i class="bi" ng-class="filter.text ? 'bi-search' : area === 'favorites' ? 'bi-star' : 'bi-clock-history'" aria-hidden="true"></i>
+        <p>{{filter.text ? 'Nothing matches “' + filter.text + '”' : area === 'favorites' ? 'No favorites yet' : 'Nothing opened yet'}}</p>
+        <small ng-if="!filter.text && area === 'favorites'">Star a tool and it shows here and on Home.</small>
+        <div class="omw-empty-actions" ng-if="filter.text">
+          <a class="omw-btn omw-btn-soft omw-btn-sm" ng-if="elsewhere" ng-href="{{elsewhereHref}}">
+            {{elsewhere}} in other areas <i class="bi bi-arrow-right" aria-hidden="true"></i>
+          </a>
+          <button type="button" class="omw-btn omw-btn-ghost omw-btn-sm" ng-click="clearFilter()">Clear the filter</button>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>

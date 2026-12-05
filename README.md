@@ -1,28 +1,28 @@
 # Orion Middleware portal (OMW Integration Hub)
 
 The team's front door: **sign in once with Comcast SSO**, then launch every Orion Middleware application, find the wiki and
-runbooks, see **live production health** (services, MongoDB and Redis) and the team's **GitHub** pull requests and builds,
-all from one page.
+runbooks, see **live production health** (services, MongoDB and Redis) and the team's **GitHub** pull requests and builds.
 
-> **In one sentence:** a sign-in page and a home page that brings together the team's tools (Quote Management / IndirectUI
-> first), knowledge, on-call help, production health and GitHub, all read by the portal's own server.
+> **In one sentence:** a sign-in page, a one-screen **Home** overview, and a page each for **Tools**, **Production** and
+> **GitHub**, all read by the portal's own server.
 
 ![Sign-in page](docs/screenshots/login-light.webp)
 ![Home page](docs/screenshots/home-light.webp)
+![Production page](docs/screenshots/production.webp)
+![GitHub page](docs/screenshots/github.webp)
 
-[Watch the sign-in animation](docs/screenshots/sign-in-painting.mp4)
+[Watch the sign-in animation](docs/screenshots/sign-in-painting.mp4) · [Watch a tour of the pages](docs/screenshots/pages-tour.mp4)
 
 <details>
-<summary>More screenshots: pop-ups, dark theme, phone</summary>
+<summary>More screenshots: Tools, service details, search, dark theme, phone</summary>
 
-![GitHub pop-up: pull requests](docs/screenshots/popup-github.webp)
-![GitHub pop-up: repositories and builds](docs/screenshots/popup-github-repos.webp)
-![Production pop-up with MongoDB and Redis](docs/screenshots/popup-production.webp)
-![Tools pop-up](docs/screenshots/popup-tools.webp)
-![Search](docs/screenshots/popup-search.webp)
+![Tools page: one area](docs/screenshots/tools.webp)
+![Production: one service in the side panel](docs/screenshots/production-detail.webp)
+![Search](docs/screenshots/search.webp)
 ![Home, dark theme](docs/screenshots/home-dark.webp)
+![GitHub, dark theme](docs/screenshots/github-dark.webp)
 ![Sign-in, dark theme](docs/screenshots/login-dark.webp)
-![Home on a phone](docs/screenshots/home-mobile.webp)
+![Phone: Home, Tools, Production and GitHub with the tab bar](docs/screenshots/pages-mobile.webp)
 
 The services, databases and repositories in these screenshots are test stand-ins running on the developer's machine.
 </details>
@@ -34,14 +34,15 @@ The services, databases and repositories in these screenshots are test stand-ins
 | You want to… | The portal gives you… |
 | --- | --- |
 | Get in | **Sign in with Comcast SSO** (Microsoft Entra ID). An optional team username and password works alongside it. The sign-in page is plain white, painted live in the six Comcast colours around the Orion mark and a card that matches the home page: ribbons drift past, the pointer paints, a click splashes, and the paint rushes outwards when sign-in starts. With reduced motion it is a still painting. |
-| Open a tool fast | **Favorites**: star any tool and it joins the row at the top. Until then it shows the suggested quick links. |
-| Find anything | **Search**: press **Ctrl K** (⌘ K on a Mac) or **/** anywhere. It matches titles, tags, descriptions and initials ("pd" finds Production dashboards); arrow keys and Enter open it. |
-| Browse everything | **Area tiles** (Applications, Production monitoring, Wiki & knowledge, Engineering, Team & support). A tile opens a pop-up with that area's tools, area tabs and a filter box. |
-| Know if production is healthy | **Production card**: a ring of status and the five services that most need a look. **Details** opens a side panel with response time, availability and a sparkline for each service, checked by the portal's server. **MongoDB** and **Redis** sit alongside, with their role, replica set, connections, memory and hit rate. |
-| Follow the code | **GitHub tile**: open pull requests and the worst build state. It opens a pop-up with every open pull request (review requested, drafts) and each repository's latest build, open pull requests and last push. |
-| Get help | **Help**: on-call schedule, team channel, runbooks and access requests. The **New** pill opens team updates. |
+| See the day at a glance | **Home**: favorites, the areas of the catalog, production and GitHub at a glance, help and clocks, on one screen. Each card leads to its page. |
+| Open a tool fast | **Favorites**: star any tool and it joins the row at the top of Home. Until then it shows the suggested quick links. |
+| Find anything | **Search**: press **Ctrl K** (⌘ K on a Mac) or **/** anywhere. It finds tools, wiki pages and dashboards (titles, tags, descriptions, initials: "pd" finds Production dashboards) and the portal's pages; arrow keys and Enter open it. |
+| Browse everything | **Tools** page: every area down the side (a row of chips on phones), the area's tools as cards with the main ones drawn large, a filter, favorites and recently opened. `#!/tools/monitoring?q=logs` opens exactly that view. |
+| Know if production is healthy | **Production** page: a status ring and one tile per status (click one to show only those), services and data stores in their groups with response time, availability and a sparkline. Click a service for a side panel with its recent checks, every measurement (MongoDB role and replica set, Redis memory and hit rate…), version and dashboard. The **Production** tab carries a red or yellow dot when something needs a look. |
+| Follow the code | **GitHub** page: open pull requests (all, need review, drafts, filter by any word), each repository's latest build, open pull requests and last push, and a bar of how the builds stand. Click a repository to see only its pull requests. |
+| Get help | **Help** on Home: on-call schedule, team channel, runbooks and access requests. The **New** pill opens team updates. |
 | Work across time zones | Clocks for the team's locations, lit green during office hours. |
-| Work comfortably | The home page fits on one screen; longer content opens in pop-ups. Light, dark or system theme; works on phones; keyboard and screen-reader friendly; respects reduced motion. |
+| Work comfortably | Pages in the top bar (a tab bar at the bottom on phones); every view has its own address, so it can be shared and the back button works. Pop-ups only where they help: search, one service's details, team updates, the account menu. Light, dark or system theme; keyboard and screen-reader friendly; respects reduced motion. |
 
 ## How it fits together
 
@@ -127,7 +128,7 @@ other answer is **Down**; no answer within `OMW_HEALTH_TIMEOUT_MS` (5 s) is **Do
 
 Checks run **only while someone is looking**: when a signed-in person asks and the last result is older than
 `OMW_HEALTH_INTERVAL_SECONDS` (60). The page asks again every `healthRefreshSeconds` while it is open and visible,
-and **Check now** forces a check at most every 10 seconds. With an empty list the card says *Not connected* and its pop-up explains how to set it up.
+and **Check now** forces a check at most every 10 seconds. With an empty list Home says *Not connected* and the Production page explains how to set it up.
 
 ## Integrations: GitHub, MongoDB, Redis
 
@@ -171,7 +172,7 @@ routes need a signed-in person and answer `GET` only.
      permissions, as `GITHUB_TOKEN`. Give it an expiry and an owner who renews it.
 2. **Choose the repositories:** `GITHUB_REPOS=orion-mw/quote-data-api,orion-mw/indirect-ui` (up to 20), or
    `GITHUB_ORG=orion-mw` for the organisation's 12 most recently pushed repositories.
-3. **GitHub Enterprise Server:** `GITHUB_API_URL=https://<host>/api/v3`. The pop-up is then called *GitHub Enterprise*.
+3. **GitHub Enterprise Server:** `GITHUB_API_URL=https://<host>/api/v3`. The page is then called *GitHub Enterprise*.
 
 ```bash
 cf set-env omw-portal GITHUB_ORG 'orion-mw'
@@ -348,16 +349,17 @@ health-checks.json      services to check (empty: fill in from health-checks.exa
 server.properties       local settings (placeholders only in git)
 manifest.yml            Cloud Foundry
 src/
-  index.html            shell: top bar, account and theme menu, search, toast
+  index.html            shell: top bar with the page links, tab bar for phones, account and theme menu, search, toast
   config.js             public settings
   portal-links.js       the catalog of links, quick links and team updates
   theme.js, bootstrap.js
   assets/css/theme.css  the theme: every colour, font, radius, shadow (light and dark)
   assets/css/app.css    components, using theme variables only
   assets/brand/         Comcast logo files go here
-  app/app.js            routes, session handling, keyboard shortcuts
-  app/services/         auth, portal catalog (search, pins, recents), health, GitHub
-  app/components/       login (with the live painting), home, shared (brand logo, Orion mark, pull request glyph, search, sparkline, menu, pop-ups, pointer glow)
+  app/app.js            routes (home, tools/:area, production, github), navigation, session handling, keyboard shortcuts
+  app/services/         auth, portal catalog (search, pins, recents), health, GitHub, live-store (one shared, live copy per source)
+  app/components/       login (with the live painting), home, tools, production, github,
+                        shared (brand logo, Orion mark, pull request glyph, search, sparkline and ring, formats, menu, pop-ups, pointer glow)
 tests/                  *.spec.js (browser) and *.server.test.cjs (server)
 docs/THEME.md           the theme rules
 docs/screenshots/       images in this README

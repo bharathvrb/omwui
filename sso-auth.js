@@ -16,7 +16,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const PLACEHOLDER = /^<.*>$|^REPLACE_WITH_SECRET_VALUE_FROM_AZURE_PORTAL$/;
 // Same shape as AuthService.validReturnUrl() in src/app/services/auth.service.js.
 // Portal pages a sign-in may return to. Add new top-level pages here and in auth.service.js.
-const RETURN_URL = /^\/home(?:\?.*)?$/;
+const RETURN_URL = /^\/(?:home|tools(?:\/[a-z0-9-]{1,40})?|production|github)(?:\?.*)?$/;
 
 function validReturnUrl(url) {
     if (typeof url !== 'string' || url.length > 2048 || /[\\#]/.test(url)) {

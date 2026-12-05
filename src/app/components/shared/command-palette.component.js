@@ -17,14 +17,20 @@ angular.module('omwPortal')
                     return { kind: 'link', link: link, id: 'pal-' + link.id };
                 }
 
+                // Pages of the portal, and each area of the catalog as its own page.
+                var PAGES = [
+                    { id: 'go-home', label: 'Home', icon: 'bi-house', keywords: 'start overview dashboard', go: '/home' },
+                    { id: 'go-tools', label: 'All tools', icon: 'bi-grid', keywords: 'launchpad apps tools links all browse catalog', go: '/tools' },
+                    { id: 'go-production', label: 'Production', icon: 'bi-activity',
+                        keywords: 'health status monitoring pulse services databases mongodb redis uptime', go: '/production' },
+                    { id: 'go-github', label: 'GitHub', icon: 'bi-github',
+                        keywords: 'git pull requests prs reviews builds ci actions repositories repos code', go: '/github' }
+                ].concat(PortalService.categories().map(function(category) {
+                    return { id: 'go-area-' + category.id, label: category.label, icon: category.icon, tone: category.tone, hint: 'Tools area',
+                        keywords: 'area tools ' + category.description, go: '/tools/' + category.id };
+                })).map(function(page) { page.kind = 'page'; return page; });
+
                 var ACTIONS = [
-                    { id: 'act-pulse', label: 'Production health', icon: 'bi-activity', keywords: 'health status monitoring pulse services production',
-                        run: function() { $rootScope.$broadcast('omw:open', 'pulse'); } },
-                    { id: 'act-github', label: 'GitHub: pull requests and builds', icon: 'bi-github',
-                        keywords: 'github git pull requests prs reviews builds ci actions repositories repos code',
-                        run: function() { $rootScope.$broadcast('omw:open', 'github'); } },
-                    { id: 'act-tools', label: 'All tools', icon: 'bi-grid-3x3-gap', keywords: 'launchpad apps tools links all browse',
-                        run: function() { $rootScope.$broadcast('omw:open', 'tools'); } },
                     { id: 'act-theme', label: 'Switch theme', icon: 'bi-circle-half', keywords: 'theme dark light mode appearance',
                         run: function() { $rootScope.cycleTheme(); $rootScope.showToast('Theme: ' + $rootScope.themePreference); } },
                     { id: 'act-signout', label: 'Sign out', icon: 'bi-box-arrow-right', keywords: 'logout sign out exit',
@@ -42,15 +48,19 @@ angular.module('omwPortal')
                         if (!pinned.length && !recent.length) {
                             sections.push({ title: 'Suggested', items: PortalService.quickLinks().map(linkItem) });
                         }
+                        sections.push({ title: 'Go to', items: PAGES.slice(0, 4) });
                         sections.push({ title: 'Actions', items: ACTIONS });
                     } else {
                         var links = PortalService.search(query, 10);
                         if (links.length) sections.push({ title: 'Tools', items: links.map(linkItem) });
-                        var actions = ACTIONS.filter(function(action) {
+                        var matches = function(item) {
                             return query.split(/\s+/).every(function(word) {
-                                return (action.label + ' ' + action.keywords).toLowerCase().indexOf(word) !== -1;
+                                return (item.label + ' ' + item.keywords).toLowerCase().indexOf(word) !== -1;
                             });
-                        });
+                        };
+                        var pages = PAGES.filter(matches);
+                        if (pages.length) sections.push({ title: 'Go to', items: pages });
+                        var actions = ACTIONS.filter(matches);
                         if (actions.length) sections.push({ title: 'Actions', items: actions });
                     }
                     var index = 0;
@@ -83,9 +93,13 @@ angular.module('omwPortal')
 
                 ctrl.choose = function(item) {
                     if (!item) return;
+                    if (item.kind === 'page') {
+                        $rootScope.closePalette();
+                        $location.url(item.go);
+                        return;
+                    }
                     if (item.kind === 'action') {
                         $rootScope.closePalette();
-                        if ($location.path() !== '/home' && /^act-(pulse|tools|github)$/.test(item.id)) $location.path('/home');
                         $timeout(item.run, 0);
                         return;
                     }

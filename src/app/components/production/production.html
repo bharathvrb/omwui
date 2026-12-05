@@ -1,0 +1,160 @@
+<div class="omw-page omw-production" omw-pointer-glow>
+  <header class="omw-page-head">
+    <div class="omw-page-title">
+      <h1>Production <span class="omw-live" ng-if="health.state === 'ready'"><i aria-hidden="true"></i>Live</span></h1>
+      <p class="omw-page-sub" ng-if="health.state === 'ready'">
+        {{health.data.services.length - health.data.stores}} services · {{health.data.stores}} data stores · checked every {{health.data.intervalSeconds}} s
+      </p>
+      <p class="omw-page-sub" ng-if="health.state !== 'ready'">What the portal's server checks in production</p>
+    </div>
+    <div class="omw-page-actions">
+      <button type="button" class="omw-btn omw-btn-soft omw-btn-sm" ng-click="refresh()" ng-disabled="health.refreshing || health.state !== 'ready'">
+        <i class="bi bi-arrow-clockwise" ng-class="{'omw-spin': health.refreshing}" aria-hidden="true"></i>Check now
+      </button>
+    </div>
+  </header>
+
+  <!-- Not connected, unavailable or loading -->
+  <section class="omw-card omw-empty omw-empty-setup" ng-if="health.state === 'empty' || health.state === 'error'">
+    <div class="omw-radar" aria-hidden="true"><i></i><i></i><i></i><span></span></div>
+    <p>{{health.state === 'empty' ? 'Connect production checks' : 'Production health is unavailable'}}</p>
+    <small ng-if="health.state === 'empty'">List services in a file and point <code>OMW_HEALTH_CHECKS_FILE</code> at it on the server. The README shows how.</small>
+    <small ng-if="health.state === 'error'">{{health.error}}</small>
+  </section>
+  <div class="omw-empty" ng-if="health.state === 'loading'"><i class="bi bi-three-dots" aria-hidden="true"></i><p>Checking…</p></div>
+
+  <div ng-if="health.state === 'ready'">
+    <!-- Overview: the ring and one tile per status; a tile filters the list below. -->
+    <section class="omw-overview" ng-class="'is-' + health.data.overall" aria-label="Overview">
+      <div class="omw-overview-main">
+        <omw-donut class="omw-donut-wrap omw-donut-lg" ring="health.data.ring">
+          <strong>{{health.data.healthy}}<small>/{{health.data.services.length}}</small></strong>
+        </omw-donut>
+        <div class="omw-health-text" role="status">
+          <p class="omw-status-line omw-status-lg"><span class="omw-dot" aria-hidden="true"></span>{{health.data.headline}}</p>
+          <small>Checked {{health.data.checkedAt | omwAgo:now}}</small>
+          <small class="omw-text-warn" ng-if="health.error"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> {{health.error}}</small>
+        </div>
+      </div>
+      <div class="omw-stats" role="group" aria-label="Show only">
+        <button type="button" class="omw-stat" ng-repeat="item in statuses track by item.id"
+                ng-class="['is-' + item.id, {'is-active': view.status === item.id, 'is-zero': !health.data.counts[item.id]}]"
+                ng-click="setStatus(item.id)" aria-pressed="{{view.status === item.id}}">
+          <i class="bi" ng-class="item.icon" aria-hidden="true"></i>
+          <strong>{{health.data.counts[item.id]}}</strong>
+          <span>{{item.label}}</span>
+        </button>
+      </div>
+    </section>
+
+    <div class="omw-toolbar">
+      <div class="omw-segmented omw-segmented-inline" role="group" aria-label="Type">
+        <button type="button" ng-repeat="id in ['all', 'services', 'stores']" ng-class="{'is-active': view.type === id}"
+                ng-click="setType(id)" aria-pressed="{{view.type === id}}">{{typeLabel(id)}} <span>{{typeCounts[id]}}</span></button>
+      </div>
+      <button type="button" class="omw-chip omw-chip-filter" ng-if="view.status" ng-click="setStatus(view.status)" ng-class="'is-' + view.status">
+        <span class="omw-dot" aria-hidden="true"></span>Only {{statusLabel(view.status) | lowercase}}<i class="bi bi-x" aria-hidden="true"></i>
+        <span class="omw-visually-hidden">, show all</span>
+      </button>
+      <span class="omw-toolbar-count" role="status">{{shown}} of {{health.data.services.length}}</span>
+    </div>
+
+    <section class="omw-svc-group" ng-repeat="group in groups track by group.name" aria-label="{{group.name}}">
+      <header class="omw-section-head">
+        <h2>{{group.name}}</h2>
+        <span class="omw-section-count">{{group.services.length}}</span>
+      </header>
+      <div class="omw-svc-grid">
+        <article class="omw-svc" ng-repeat="service in group.services track by service.id"
+                 ng-class="['is-' + service.status, {'is-selected': detail.id === service.id}]">
+          <header>
+            <span class="omw-dot" aria-hidden="true"></span>
+            <h3>
+              <button type="button" class="omw-svc-open" ng-click="openService(service)" aria-haspopup="dialog">
+                {{service.name}}<span class="omw-visually-hidden">, {{service.statusLabel}}, details</span>
+              </button>
+            </h3>
+            <span class="omw-state">{{service.statusLabel}}</span>
+          </header>
+          <p class="omw-svc-detail" ng-if="service.detail && service.status !== 'up'">{{service.detail}}</p>
+          <omw-sparkline history="service.history" status="{{service.status}}"></omw-sparkline>
+          <dl class="omw-metrics">
+            <div><dt>Response</dt><dd>{{service.latencyMs | omwLatency}}</dd></div>
+            <div><dt>Availability</dt><dd>{{service.availability === null || service.availability === undefined ? '—' : service.availability + '%'}}</dd></div>
+            <div ng-if="service.facts.length"><dt>{{service.facts[0].label}}</dt><dd title="{{service.facts[0].value}}">{{service.facts[0].value}}</dd></div>
+            <div ng-if="!service.facts.length"><dt>{{service.store ? 'Role' : 'HTTP'}}</dt><dd>—</dd></div>
+          </dl>
+          <footer>
+            <span class="omw-kind" ng-if="service.icon"><i class="bi" ng-class="service.icon" aria-hidden="true"></i>{{service.kind}}</span>
+            <span class="omw-mono" title="{{service.environment}}">{{service.host || service.environment}}</span>
+            <i class="bi bi-arrow-right omw-svc-go" aria-hidden="true"></i>
+          </footer>
+        </article>
+      </div>
+    </section>
+
+    <div class="omw-empty omw-empty-page" ng-if="!shown">
+      <i class="bi bi-funnel" aria-hidden="true"></i>
+      <p>Nothing to show with these filters</p>
+      <button type="button" class="omw-btn omw-btn-soft omw-btn-sm" ng-click="clearFilters()">Show everything</button>
+    </div>
+  </div>
+
+  <footer class="omw-page-foot" ng-if="monitoringLinks.length">
+    <span class="omw-label">Monitoring</span>
+    <button type="button" class="omw-chip" ng-repeat="link in monitoringLinks track by link.id" ng-click="open(link)" ng-class="{'is-soon': !link.linked}">
+      <i class="bi" ng-class="link.icon" aria-hidden="true"></i>{{link.title}}
+    </button>
+  </footer>
+
+  <!-- ===== One service: a side panel ===== -->
+  <dialog class="omw-dialog omw-drawer" omw-dialog="detail.open" aria-labelledby="service-title">
+    <div class="omw-dialog-body" ng-class="'is-' + (selected.status || 'unknown')">
+      <header class="omw-dialog-head">
+        <span class="omw-icon-tile omw-status-tile" aria-hidden="true"><i class="bi" ng-class="selected.icon || 'bi-hdd-network'"></i></span>
+        <h2 id="service-title">{{selected.name}}</h2>
+        <button type="button" class="omw-icon-btn" ng-click="closeService()" aria-label="Close" autofocus><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+      </header>
+      <p class="omw-drawer-sub">
+        <span class="omw-state"><span class="omw-dot" aria-hidden="true"></span>{{selected.statusLabel}}</span>
+        <span>{{selected.kind}}</span><span>{{selected.group}}</span><span>{{selected.environment}}</span>
+      </p>
+
+      <div class="omw-dialog-scroll">
+        <p class="omw-callout" ng-if="selected.detail && selected.status !== 'up'">
+          <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>{{selected.detail}}
+        </p>
+
+        <div class="omw-drawer-chart">
+          <p class="omw-label">Response time · {{selected.history.length === 1 ? 'last check' : 'last ' + selected.history.length + ' checks'}}</p>
+          <omw-sparkline history="selected.history" status="{{selected.status}}"></omw-sparkline>
+        </div>
+
+        <dl class="omw-metrics omw-metrics-grid">
+          <div><dt>Response</dt><dd>{{selected.latencyMs | omwLatency}}</dd></div>
+          <div><dt>Availability</dt><dd>{{selected.availability === null || selected.availability === undefined ? '—' : selected.availability + '%'}}</dd></div>
+          <div ng-repeat="fact in selected.facts"><dt>{{fact.label}}</dt><dd title="{{fact.value}}">{{fact.value}}</dd></div>
+          <div ng-if="selected.version"><dt>Version</dt><dd title="{{selected.version}}">{{selected.version}}</dd></div>
+        </dl>
+
+        <p class="omw-label omw-drawer-label">Recent checks</p>
+        <ol class="omw-checks">
+          <li ng-repeat="check in recent track by $index" ng-class="'is-' + check.status">
+            <span class="omw-dot" aria-hidden="true"></span>
+            <time>{{check.at | date:'HH:mm:ss'}}</time>
+            <span class="omw-checks-state">{{check.status === 'up' ? 'OK' : check.status === 'degraded' ? 'Slow' : check.status === 'down' ? 'Failed' : 'Not run'}}</span>
+            <span class="omw-mono">{{check.latencyMs | omwLatency}}</span>
+          </li>
+          <li class="omw-checks-none" ng-if="!recent.length">No checks yet</li>
+        </ol>
+      </div>
+
+      <footer class="omw-dialog-foot omw-drawer-foot">
+        <span class="omw-mono" title="Host">{{selected.host || 'No host'}}</span>
+        <button type="button" class="omw-btn omw-btn-soft omw-btn-sm" ng-if="selected.dashboardUrl" ng-click="openDashboard(selected)">
+          Dashboard <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
+        </button>
+      </footer>
+    </div>
+  </dialog>
+</div>

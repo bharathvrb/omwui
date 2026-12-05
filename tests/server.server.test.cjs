@@ -46,7 +46,7 @@ function request(port, target, { method = 'GET', headers = {}, body } = {}) {
 
 test('serves the app for its own routes and nothing outside dist', async t => {
     const port = await start(t);
-    for (const route of ['/', '/login', '/home', '/home/']) {
+    for (const route of ['/', '/login', '/home', '/home/', '/tools', '/tools/monitoring', '/production', '/github/']) {
         const answer = await request(port, route);
         assert.equal(answer.status, 200, route);
         assert.match(answer.text, /<title>OMW<\/title>/);
@@ -56,6 +56,7 @@ test('serves the app for its own routes and nothing outside dist', async t => {
     assert.equal((await request(port, '/../outside.txt')).status, 404);
     assert.equal((await request(port, '/%2e%2e/outside.txt')).status, 404);
     assert.equal((await request(port, '/quotes')).status, 404, 'not a portal page');
+    assert.equal((await request(port, '/tools/a/b')).status, 404, 'only one level under /tools');
 });
 
 test('answers the health probe and sends the security headers', async t => {
@@ -107,6 +108,11 @@ test('SSO reports itself switched off without an app registration', async t => {
 test('SSO sign-in may return only to portal pages', () => {
     assert.equal(validReturnUrl('/home'), true);
     assert.equal(validReturnUrl('/home?tab=1'), true);
+    for (const url of ['/tools', '/tools/monitoring', '/production?service=orion-db', '/github?show=review']) {
+        assert.equal(validReturnUrl(url), true, url);
+    }
+    assert.equal(validReturnUrl('/tools/../etc'), false);
+    assert.equal(validReturnUrl('/production/x'), false);
     assert.equal(validReturnUrl('https://evil.example/home'), false);
     assert.equal(validReturnUrl('//evil.example'), false);
     assert.equal(validReturnUrl('/home#x'), false);

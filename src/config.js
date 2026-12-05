@@ -27,6 +27,6 @@ window.APP_CONFIG = Object.assign({
 }, window.APP_CONFIG || {});
 
 // Clean paths such as /home and /login are turned into the hash URLs the AngularJS router uses.
-if (/^\/(?:home|login)\/?$/.test(window.location.pathname)) {
+if (/^\/(?:home|login|tools(?:\/[a-z0-9-]{1,40})?|production|github)\/?$/.test(window.location.pathname)) {
     window.history.replaceState(null, '', '/#!' + window.location.pathname.replace(/\/$/, '') + window.location.search);
 }

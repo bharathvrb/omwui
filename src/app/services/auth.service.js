@@ -9,7 +9,7 @@ angular.module('omwPortal')
         var mode = localSession.authenticated ? 'local' : 'sso';
         var expired = false;
         // Pages a sign-in may return to. Keep in step with RETURN_URL in sso-auth.js.
-        var RETURN_URL = /^\/home(?:\?.*)?$/;
+        var RETURN_URL = /^\/(?:home|tools(?:\/[a-z0-9-]{1,40})?|production|github)(?:\?.*)?$/;
         var DEFAULT_PAGE = '/home';
 
         function active(session) {

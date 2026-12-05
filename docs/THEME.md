@@ -46,13 +46,21 @@ Rules:
 - Sizes: `--text-xs` 12 · `--text-sm` 13 · `--text-md` 14.5 · `--text-lg` 17 · `--text-xl` 22 · `--text-2xl` 30.
 - Corners: `--radius-sm` 8 · `--radius` 12 · `--radius-lg` 18 · `--radius-xl` 24 (cards and pop-ups).
 - Shadows: `--shadow-1` resting cards, `--shadow-2` hover, `--shadow-3` pop-ups.
+- Cards lift by 2–3 px on hover; a thin bar in the card's tone grows along the top.
 
 ## Layout
 
-- The home page fits on one laptop screen. Anything longer opens in a pop-up (a native `<dialog>` with the
-  `omw-dialog` directive): the tools of an area, production details (a drawer from the right), updates,
-  search (Ctrl+K) and the team-account sign-in.
-- Keep text short: a title and at most one short line. Descriptions belong in the tools pop-up.
+- **Pages, not pop-ups.** Home is the overview and fits on one laptop screen. Tools, Production and GitHub are
+  pages of their own (`.omw-page`: a heading with one short line, actions on the right, then the content).
+  Each view has its own address, so filters survive a reload and the back button works.
+- **Pop-ups only where they help** (a native `<dialog>` with the `omw-dialog` directive): search (Ctrl+K), one
+  production service (a side panel from the right, a sheet from the bottom on phones), team updates and the
+  team-account sign-in. The account menu is a small drop-down.
+- **Navigation:** the pages sit in the top bar, the current one underlined in the primary blue. On phones
+  (760 px and narrower) they move to a tab bar at the bottom. A page with a problem carries a status dot.
+- **Counts that filter:** a row of `.omw-stat` tiles; a tile with `is-active` is the filter in use. Click it again
+  to show everything.
+- Keep text short: a title and at most one short line. Descriptions belong on the tool cards.
 
 ## Adding something
 

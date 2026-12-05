@@ -65,7 +65,7 @@ angular.module('omwPortal')
     // Soft light that follows the pointer over cards: publishes the pointer position as --mx / --my on the
     // hovered card and the stylesheet draws the glow. Off for touch screens and for reduced motion.
     .directive('omwPointerGlow', ['$window', function($window) {
-        var TARGETS = '.omw-tile, .omw-dock-item, .omw-pulse-card, .omw-help-btn';
+        var TARGETS = '.omw-tile, .omw-dock-item, .omw-svc, .omw-tool-card, .omw-stat, .omw-help-btn';
         return {
             restrict: 'A',
             link: function(scope, element) {

@@ -5,7 +5,12 @@ angular.module('omwPortal', ['ngRoute'])
         $compileProvider.debugInfoEnabled(false);
         $routeProvider
             .when('/login', { templateUrl: 'app/components/login/login.html', controller: 'LoginCtrl', title: 'Sign in' })
-            .when('/home', { templateUrl: 'app/components/home/home.html', controller: 'HomeCtrl', title: 'Home', reloadOnSearch: false })
+            // Pages. "section" lights up the matching item in the navigation.
+            .when('/home', { templateUrl: 'app/components/home/home.html', controller: 'HomeCtrl', title: 'Home', section: 'home', reloadOnSearch: false })
+            // Moving between areas keeps the page (and its filter) instead of rebuilding it.
+            .when('/tools/:area?', { templateUrl: 'app/components/tools/tools.html', controller: 'ToolsCtrl', title: 'Tools', section: 'tools', reloadOnUrl: false })
+            .when('/production', { templateUrl: 'app/components/production/production.html', controller: 'ProductionCtrl', title: 'Production', section: 'production', reloadOnSearch: false })
+            .when('/github', { templateUrl: 'app/components/github/github.html', controller: 'GitHubCtrl', title: 'GitHub', section: 'github', reloadOnSearch: false })
             .when('/', { redirectTo: '/home' })
             .otherwise({ redirectTo: '/home' });
         $httpProvider.interceptors.push('SessionInterceptor');
@@ -34,7 +39,8 @@ angular.module('omwPortal', ['ngRoute'])
             }
         };
     }])
-    .run(['$rootScope', '$location', '$timeout', '$window', 'AuthService', function($rootScope, $location, $timeout, $window, AuthService) {
+    .run(['$rootScope', '$location', '$timeout', '$interval', '$window', 'AuthService', 'HealthService', 'GitHubService',
+        function($rootScope, $location, $timeout, $interval, $window, AuthService, HealthService, GitHubService) {
         var config = $window.APP_CONFIG || {};
         var toastTimer = null;
         $rootScope.appReady = true;
@@ -42,6 +48,31 @@ angular.module('omwPortal', ['ngRoute'])
         $rootScope.team = config.team || { name: 'Orion Middleware', tagline: 'Integration Hub' };
         $rootScope.supportUrl = /^https:\/\//.test(config.supportUrl || '') ? config.supportUrl : null;
         $rootScope.shortcutKey = /Mac|iPhone|iPad/.test($window.navigator.platform || '') ? '⌘' : 'Ctrl';
+
+        // Navigation: the same four pages in the top bar (wide screens) and the tab bar (phones).
+        $rootScope.navItems = [
+            { section: 'home', label: 'Home', icon: 'bi-house', href: '#!/home' },
+            { section: 'tools', label: 'Tools', icon: 'bi-grid', href: '#!/tools' },
+            { section: 'production', label: 'Production', icon: 'bi-activity', href: '#!/production' },
+            { section: 'github', label: 'GitHub', icon: 'bi-github', href: '#!/github' }
+        ];
+        // Live data shared by the pages; the navigation marks a problem with a dot.
+        $rootScope.healthStore = HealthService.store;
+        $rootScope.githubStore = GitHubService.store;
+        $rootScope.navAlert = function(section) {
+            if (section === 'production') {
+                var health = HealthService.store.data;
+                return health && (health.overall === 'down' || health.overall === 'degraded') ? health.overall : null;
+            }
+            if (section === 'github') {
+                var github = GitHubService.store.data;
+                return github && github.builds && github.builds.status === 'down' ? 'down' : null;
+            }
+            return null;
+        };
+        // "5 min ago" labels everywhere follow this clock.
+        $rootScope.now = Date.now();
+        $interval(function() { $rootScope.now = Date.now(); }, 15000);
 
         // Theme: light, dark or follow the system. theme.js applies it before the page paints.
         $rootScope.themeOptions = [
@@ -153,7 +184,9 @@ angular.module('omwPortal', ['ngRoute'])
         $rootScope.$on('$routeChangeSuccess', function(event, current) {
             updateSession();
             $rootScope.pageTitle = current && current.title || 'Portal';
+            $rootScope.section = current && current.$$route && current.$$route.section || null;
             $window.document.title = $rootScope.pageTitle + ' | ' + $rootScope.team.name;
+            if ($window.scrollTo) $window.scrollTo(0, 0);
             $timeout(function() {
                 var main = $window.document.getElementById('main-content');
                 if (main) main.focus({ preventScroll: true });

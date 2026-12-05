@@ -15,7 +15,8 @@ const TYPES = {
 };
 
 // Navigation routes the single-page app answers itself. Missing assets and API paths must stay 404s.
-const APP_ROUTE = /^\/(?:login|home)\/?$/;
+// Keep in step with the routes in src/app/app.js and the clean paths in src/config.js.
+const APP_ROUTE = /^\/(?:login|home|tools(?:\/[a-z0-9-]{1,40})?|production|github)\/?$/;
 const FONT_CACHE = 'public, max-age=604800';
 
 function send(res, status, message, headers = {}) {

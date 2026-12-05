@@ -54,6 +54,25 @@ describe('HealthService', function() {
         expect(db.facts).toEqual([]);
     });
 
+    it('draws one ring segment per status, in proportion, and counts data stores', function() {
+        var db = { id: 'db', name: 'Orion DB', group: 'Data stores', type: 'mongodb', status: 'up', history: [] };
+        var summary = HealthService.summarise({ configured: true,
+            services: [service('a', 'up'), service('b', 'up'), db, service('d', 'down')] });
+        expect(summary.ring.map(function(seg) { return seg.status; })).toEqual(['up', 'down']);
+        expect(summary.ring[0].length).toBeCloseTo(75 - 1.6, 5);
+        expect(summary.ring[1].offset).toBe(-75);
+        expect(summary.stores).toBe(1);
+        expect(db.store).toBe(true);
+        expect(summary.headline).toBe('1 down');
+    });
+
+    it('treats a status it does not know as not checked', function() {
+        var summary = HealthService.summarise({ configured: true, services: [service('a', 'sideways')] });
+        expect(summary.services[0].status).toBe('unknown');
+        expect(summary.counts.unknown).toBe(1);
+        expect(summary.overall).toBe('unknown');
+    });
+
     it('asks the server, adding refresh=1 for a manual check', function() {
         var result;
         $httpBackend.expectGET('/api/health?refresh=1').respond({ configured: true, checkedAt: 5, services: [service('a', 'up')] });

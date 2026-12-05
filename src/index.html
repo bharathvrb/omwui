@@ -2,6 +2,8 @@
 <html lang="en" data-theme="light" ng-strict-di>
 <head>
   <meta charset="utf-8">
+  <!-- Pages such as /tools/monitoring sit one folder down: every file of the app is still found from the root. -->
+  <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <meta name="description" content="Orion Middleware team portal.">
@@ -27,6 +29,16 @@
       <omw-orion-mark class="omw-mark-tile omw-mark-sm"></omw-orion-mark>
       <strong class="omw-topbar-title">{{team.name}}</strong>
     </a>
+
+    <nav class="omw-nav" aria-label="Portal">
+      <a ng-repeat="item in navItems track by item.section" ng-href="{{item.href}}" ng-class="{'is-active': section === item.section}"
+         ng-attr-aria-current="{{section === item.section ? 'page' : undefined}}">
+        <i class="bi" ng-class="item.icon" aria-hidden="true"></i><span>{{item.label}}</span>
+        <span class="omw-nav-alert" ng-if="navAlert(item.section)" ng-class="'is-' + navAlert(item.section)" title="Needs a look">
+          <span class="omw-visually-hidden">, needs a look</span>
+        </span>
+      </a>
+    </nav>
 
     <button type="button" class="omw-search-pill" ng-click="openPalette()" aria-haspopup="dialog">
       <i class="bi bi-search" aria-hidden="true"></i>
@@ -67,6 +79,18 @@
 
   <main id="main-content" tabindex="-1" ng-view ng-cloak></main>
 
+  <!-- Phones: the same pages as a tab bar at the bottom of the screen. -->
+  <nav class="omw-tabbar" ng-if="!isLoginRoute" aria-label="Portal" ng-cloak>
+    <a ng-repeat="item in navItems track by item.section" ng-href="{{item.href}}" ng-class="{'is-active': section === item.section}"
+       ng-attr-aria-current="{{section === item.section ? 'page' : undefined}}">
+      <span class="omw-tabbar-icon">
+        <i class="bi" ng-class="item.icon" aria-hidden="true"></i>
+        <span class="omw-nav-alert" ng-if="navAlert(item.section)" ng-class="'is-' + navAlert(item.section)"></span>
+      </span>
+      <span>{{item.label}}</span>
+    </a>
+  </nav>
+
   <omw-command-palette></omw-command-palette>
   <div class="omw-toast" popover="manual" role="status" aria-live="polite" ng-cloak>{{toast}}</div>
 
@@ -74,16 +98,21 @@
   <script src="vendor/angular-route/angular-route.min.js"></script>
   <script src="app/app.js"></script>
   <script src="app/services/auth.service.js"></script>
+  <script src="app/services/live-store.service.js"></script>
   <script src="app/services/portal.service.js"></script>
   <script src="app/services/health.service.js"></script>
   <script src="app/services/github.service.js"></script>
   <script src="app/components/shared/brand.components.js"></script>
   <script src="app/components/shared/ui.directives.js"></script>
+  <script src="app/components/shared/format.filters.js"></script>
   <script src="app/components/shared/sparkline.component.js"></script>
   <script src="app/components/shared/command-palette.component.js"></script>
   <script src="app/components/login/login.controller.js"></script>
   <script src="app/components/login/paint-sky.directive.js"></script>
   <script src="app/components/home/home.controller.js"></script>
+  <script src="app/components/tools/tools.controller.js"></script>
+  <script src="app/components/production/production.controller.js"></script>
+  <script src="app/components/github/github.controller.js"></script>
   <script src="bootstrap.js"></script>
 </body>
 </html>

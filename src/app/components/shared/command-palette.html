@@ -14,12 +14,13 @@
         <div class="omw-row" ng-repeat="item in section.items" id="{{item.id}}" role="option"
              ng-attr-aria-selected="{{item.index === $ctrl.active}}" ng-class="{'is-active': item.index === $ctrl.active}"
              ng-mousemove="$ctrl.hover(item)" ng-click="$ctrl.choose(item)">
-          <span class="omw-icon-tile" ng-class="item.kind === 'link' ? 'tone-' + item.link.category.tone : 'tone-neutral'" aria-hidden="true">
+          <span class="omw-icon-tile" ng-class="item.kind === 'link' ? 'tone-' + item.link.category.tone : item.tone ? 'tone-' + item.tone : 'tone-neutral'" aria-hidden="true">
             <i class="bi" ng-class="item.kind === 'link' ? item.link.icon : item.icon"></i>
           </span>
           <span class="omw-row-text">
             <strong>{{item.kind === 'link' ? item.link.title : item.label}}</strong>
             <small ng-if="item.kind === 'link'">{{item.link.category.label}}</small>
+            <small ng-if="item.kind === 'page'">{{item.hint || 'Page'}}</small>
           </span>
           <i class="bi bi-star-fill omw-row-pin" ng-if="item.kind === 'link' && $ctrl.isPinned(item.link)" aria-label="Pinned"></i>
           <span class="omw-soon" ng-if="item.kind === 'link' && !item.link.linked">Soon</span>

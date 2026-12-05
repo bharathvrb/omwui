@@ -42,3 +42,18 @@ angular.module('omwPortal')
             };
         }
     });
+
+// The production ring: one segment per status, from HealthService's summary.ring. What sits in the middle
+// (a count, an icon) is passed in: <omw-donut ring="summary.ring"><strong>5</strong></omw-donut>.
+angular.module('omwPortal')
+    .component('omwDonut', {
+        bindings: { ring: '<' },
+        transclude: true,
+        template:
+            '<svg class="omw-donut" viewBox="0 0 120 120" aria-hidden="true" focusable="false">' +
+            '<circle class="omw-donut-track" cx="60" cy="60" r="50" pathLength="100"></circle>' +
+            '<circle class="omw-donut-seg" ng-repeat="seg in $ctrl.ring track by seg.status" ng-class="\'is-\' + seg.status" cx="60" cy="60" r="50"' +
+            ' pathLength="100" ng-attr-stroke-dasharray="{{seg.length}} 100" ng-attr-stroke-dashoffset="{{seg.offset}}"></circle>' +
+            '</svg>' +
+            '<div class="omw-donut-center" aria-hidden="true" ng-transclude></div>'
+    });
