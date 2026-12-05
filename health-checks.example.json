@@ -1,0 +1,17 @@
+[
+    {
+        "id": "quotedata",
+        "name": "QuoteData API",
+        "group": "Core services",
+        "environment": "Production",
+        "url": "https://<quotedata-host>/actuator/health",
+        "dashboardUrl": "https://<dashboard-for-quotedata>"
+    },
+    {
+        "id": "quote-management-ui",
+        "name": "Quote Management UI",
+        "group": "Applications",
+        "environment": "Production",
+        "url": "https://<quote-management-route>/health"
+    }
+]

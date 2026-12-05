@@ -1,0 +1,28 @@
+---
+# Cloud Foundry deployment for the Orion Middleware portal (same conventions as the Quote Management UI).
+#   cf push                      uses this file
+#   cf set-env ... / cf restage  for the secrets listed in the README (never put them here)
+applications:
+  - name: omw-portal
+    memory: 256M
+    disk_quota: 1G
+    instances: 1                # sign-in sessions are kept in memory, so keep one instance
+    buildpack: nodejs_buildpack
+    stack: cflinuxfs4
+    # `npm start` builds the UI (prestart: gulp build) and then runs node server.js.
+    command: npm start
+    timeout: 180
+    health-check-type: http
+    health-check-http-endpoint: /health
+    env:
+      NODE_ENV: production
+      # The build needs the dev dependencies (gulp).
+      NPM_CONFIG_PRODUCTION: "false"
+      NPM_CONFIG_INCLUDE: dev
+      # Public identifiers only. AZURE_CLIENT_SECRET and the team account are set with `cf set-env`.
+      AZURE_CLIENT_ID: <app (client) ID>
+      AZURE_TENANT_ID: <directory (tenant) ID>
+      # Count sign-in attempts per real client (the router appends the client address).
+      OMW_TRUST_PROXY: "true"
+      # OMW_PUBLIC_ORIGIN is taken from the app's route automatically. Set it only for a custom domain:
+      # OMW_PUBLIC_ORIGIN: https://omw.example.com
