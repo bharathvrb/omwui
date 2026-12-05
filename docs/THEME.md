@@ -24,9 +24,11 @@ Rules:
   footer.
 - **One colour per area.** Each area of the catalog owns one tone. Add `tone-blue`, `tone-red` and so on to an
   element; it sets `--tone` (the solid colour), `--tone-text` (readable text in that colour), `--on-tone`
-  (icon colour on a solid tile) and `--tone-soft` (a tint for backgrounds).
+  (icon colour on a solid tile) and `--tone-soft` (a tint for backgrounds). `tone-ink` is for outside brands that are
+  black and white, such as GitHub: it follows the text colour, so it flips with the theme.
 - **Status is separate from areas.** `is-up`, `is-degraded`, `is-down` and `is-unknown` set `--status`,
-  `--status-text` and `--status-soft`: green, yellow, red and grey.
+  `--status-text` and `--status-soft`: green, yellow, red and grey. `is-running` (a build in progress) uses the
+  primary blue.
 - **Everything else is neutral.** Surfaces, borders and text use the neutral tokens (`--surface`, `--border`,
   `--text`, `--text-muted`…), which switch for dark mode.
 - **The sign-in page is plain white, painted live.** Its background is `--login-bg`: white (`--surface`) in light
