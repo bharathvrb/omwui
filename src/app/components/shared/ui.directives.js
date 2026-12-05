@@ -65,7 +65,7 @@ angular.module('omwPortal')
     // Soft light that follows the pointer over cards: publishes the pointer position as --mx / --my on the
     // hovered card and the stylesheet draws the glow. Off for touch screens and for reduced motion.
     .directive('omwPointerGlow', ['$window', function($window) {
-        var TARGETS = '.omw-card, .omw-tile, .omw-pulse-card, .omw-quick';
+        var TARGETS = '.omw-tile, .omw-dock-item, .omw-pulse-card, .omw-help-btn';
         return {
             restrict: 'A',
             link: function(scope, element) {
@@ -96,36 +96,53 @@ angular.module('omwPortal')
             }
         };
     }])
-    // Fades a section in the first time it scrolls into view. Without IntersectionObserver it simply shows.
-    .directive('omwReveal', ['$window', function($window) {
+    // A pop-up built on the native <dialog>: the browser traps focus, closes it on Escape and dims the page.
+    //   <dialog class="omw-dialog" omw-dialog="state.open">…</dialog>
+    // Setting the expression to true opens it; closing it any way (Escape, the backdrop, a close button that sets
+    // the expression to false) sets it back to false. Focus returns to whatever opened it.
+    .directive('omwDialog', ['$parse', '$document', function($parse, $document) {
         return {
             restrict: 'A',
-            link: function(scope, element) {
-                var host = element[0];
-                host.classList.add('omw-reveal');
-                if (!$window.IntersectionObserver) {
-                    host.classList.add('is-visible');
-                    return;
+            link: function(scope, element, attrs) {
+                var dialog = element[0];
+                var model = $parse(attrs.omwDialog);
+                var opener = null;
+                function open() {
+                    if (dialog.open) return;
+                    opener = $document[0].activeElement;
+                    if (typeof dialog.showModal === 'function') dialog.showModal(); else dialog.setAttribute('open', '');
+                    $document[0].documentElement.classList.add('omw-has-dialog');
+                    raiseToast();
+                    var focus = dialog.querySelector('[autofocus]');
+                    if (focus) focus.focus();
                 }
-                var observer = new $window.IntersectionObserver(function(entries) {
-                    entries.forEach(function(entry) {
-                        if (entry.isIntersecting) {
-                            host.classList.add('is-visible');
-                            observer.disconnect();
-                        }
-                    });
-                }, { rootMargin: '0px 0px -8% 0px' });
-                observer.observe(host);
-                scope.$on('$destroy', function() { observer.disconnect(); });
-            }
-        };
-    }])
-    // Moves focus into an element when it appears (used by the search palette's input).
-    .directive('omwAutofocus', ['$timeout', function($timeout) {
-        return {
-            restrict: 'A',
-            link: function(scope, element) {
-                $timeout(function() { element[0].focus(); }, 0, false);
+                // The top layer stacks in opening order: re-show a visible toast so the new dialog does not cover it.
+                function raiseToast() {
+                    var toast = $document[0].querySelector('.omw-toast.is-visible');
+                    if (!toast || typeof toast.showPopover !== 'function') return;
+                    try { toast.hidePopover(); toast.showPopover(); } catch (error) { /* not open as a popover */ }
+                }
+                function closed() {
+                    if (!$document[0].querySelector('dialog[open]')) $document[0].documentElement.classList.remove('omw-has-dialog');
+                    if (opener && opener.focus && $document[0].contains(opener)) opener.focus();
+                    opener = null;
+                    if (model(scope)) scope.$evalAsync(function() { model.assign(scope, false); });
+                }
+                function onClick(event) {
+                    // A click on the dialog element itself (not its content) is a click on the backdrop.
+                    if (event.target === dialog) dialog.close();
+                }
+                scope.$watch(function() { return !!model(scope); }, function(isOpen) {
+                    if (isOpen) open();
+                    else if (dialog.open) dialog.close();
+                });
+                dialog.addEventListener('close', closed);
+                dialog.addEventListener('click', onClick);
+                scope.$on('$destroy', function() {
+                    dialog.removeEventListener('close', closed);
+                    dialog.removeEventListener('click', onClick);
+                    if (dialog.open) dialog.close();
+                });
             }
         };
     }]);

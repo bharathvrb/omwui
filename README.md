@@ -4,22 +4,22 @@ The team's front door: **sign in once with Comcast SSO**, then launch every Orio
 runbooks, and see **live production health**, all from one page.
 
 > **In one sentence:** a sign-in page and a home page that brings together the team's tools (Quote Management / IndirectUI
-> first), knowledge, on-call help and a production pulse that the portal's own server measures.
+> first), knowledge, on-call help and production health that the portal's own server measures.
 
 ![Sign-in page](docs/screenshots/login-light.webp)
 ![Home page](docs/screenshots/home-light.webp)
 
 <details>
-<summary>More screenshots: dark theme, production pulse, launchpad, search palette, phone</summary>
+<summary>More screenshots: pop-ups, dark theme, phone</summary>
 
-![Sign-in, dark theme](docs/screenshots/login-dark.webp)
+![Tools pop-up](docs/screenshots/popup-tools.webp)
+![Production pop-up](docs/screenshots/popup-production.webp)
+![Search](docs/screenshots/popup-search.webp)
 ![Home, dark theme](docs/screenshots/home-dark.webp)
-![Production pulse](docs/screenshots/home-pulse-light.webp)
-![Launchpad](docs/screenshots/home-launchpad-light.webp)
-![Search palette](docs/screenshots/palette.webp)
+![Sign-in, dark theme](docs/screenshots/login-dark.webp)
 ![Home on a phone](docs/screenshots/home-mobile.webp)
 
-The service names in the production pulse screenshots are test services running on the developer's machine.
+The service names in the production screenshots are test services running on the developer's machine.
 </details>
 
 ---
@@ -29,13 +29,13 @@ The service names in the production pulse screenshots are test services running 
 | You want to… | The portal gives you… |
 | --- | --- |
 | Get in | **Continue with Comcast SSO** (Microsoft Entra ID). An optional team username and password works alongside it. |
-| Open a tool fast | **Quick links** in the header panel, **your shortcuts** (star any tool to pin it), and **recently opened** tools. |
-| Find anything | **Search palette**: press **Ctrl K** (⌘ K on a Mac) or **/** anywhere. It matches titles, tags, descriptions and initials ("pd" finds Production dashboards); arrow keys and Enter open it. |
-| Browse everything | **Launchpad**: every tool by area (Applications, Production monitoring, Wiki & knowledge, Engineering, Team & support), with a filter box and area tabs. |
-| Know if production is healthy | **Production pulse**: status, response time, availability and a sparkline for each service, checked by the portal's server. |
-| Get help | **Need a hand?**: on-call schedule, team channel, runbooks and access requests. **Team updates** carries notices. |
+| Open a tool fast | **Favorites**: star any tool and it joins the row at the top. Until then it shows the suggested quick links. |
+| Find anything | **Search**: press **Ctrl K** (⌘ K on a Mac) or **/** anywhere. It matches titles, tags, descriptions and initials ("pd" finds Production dashboards); arrow keys and Enter open it. |
+| Browse everything | **Area tiles** (Applications, Production monitoring, Wiki & knowledge, Engineering, Team & support). A tile opens a pop-up with that area's tools, area tabs and a filter box. |
+| Know if production is healthy | **Production card**: a ring of service status and the first five services. **Details** opens a side panel with response time, uptime and a sparkline for each service, checked by the portal's server. |
+| Get help | **Help**: on-call schedule, team channel, runbooks and access requests. The **New** pill opens team updates. |
 | Work across time zones | Clocks for the team's locations, lit green during office hours. |
-| Work comfortably | Light, dark or system theme; works on phones; keyboard and screen-reader friendly; respects reduced motion. |
+| Work comfortably | The home page fits on one screen; longer content opens in pop-ups. Light, dark or system theme; works on phones; keyboard and screen-reader friendly; respects reduced motion. |
 
 ## How it fits together
 
@@ -75,16 +75,16 @@ npm start
 
 ## Change the links: `src/portal-links.js`
 
-Every card, quick link and search result comes from this one file. Each link has an `id`, a `category`, a `title`,
+Every tool, favorite suggestion and search result comes from this one file. Each link has an `id`, a `category`, a `title`,
 a one-line `description`, a [Bootstrap Icons](https://icons.getbootstrap.com) class, a `url` and search `tags`.
 
-* **Most links start with an empty `url`**, because their addresses differ per team. Their cards say *Link coming soon*.
-  Paste the real `https://` address and the card goes live. Only `https://` addresses open.
-* `featured: true` shows a card large at the top of its area. `quickLinks` picks the buttons in the header panel.
-* `announcements` are the **Team updates** (newest first).
-* Pins and recent items are kept in each person's browser (`localStorage`), never on the server.
+* **Most links start with an empty `url`**, because their addresses differ per team. They carry a *Soon* badge.
+  Paste the real `https://` address and the tool goes live. Only `https://` addresses open.
+* `featured: true` lists a tool first in its area. `quickLinks` are the suggested favorites shown until someone stars a tool.
+* `announcements` are the **team updates** behind the *New* pill (newest first).
+* Favorites and recent items are kept in each person's browser (`localStorage`), never on the server.
 
-## Production pulse: `health-checks.json`
+## Production health: `health-checks.json`
 
 The server checks each listed service's health URL and the home page shows the result. Start from
 `health-checks.example.json`:
@@ -106,8 +106,8 @@ The server checks each listed service's health URL and the home page shows the r
 | --- | --- |
 | `id` | Unique, lower case letters, digits and `-` |
 | `name` | Shown on the card (up to 60 characters) |
-| `group` | Cards are grouped by it (default *Services*) |
-| `environment` | Shown as a chip (default *Production*) |
+| `group` | Services are grouped by it in the details panel (default *Services*) |
+| `environment` | Shown when you hover the host (default *Production*) |
 | `url` | Health endpoint, `https://` (plain `http://` only with `OMW_HEALTH_ALLOW_HTTP=true`). It stays on the server: the browser sees only its host |
 | `dashboardUrl` | Optional `https://` link shown on the card |
 
@@ -117,7 +117,7 @@ other answer is **Down**; no answer within `OMW_HEALTH_TIMEOUT_MS` (5 s) is **Do
 
 Checks run **only while someone is looking**: when a signed-in person asks and the last result is older than
 `OMW_HEALTH_INTERVAL_SECONDS` (60). The page asks again every `healthRefreshSeconds` while it is open and visible,
-and **Check now** forces a check at most every 10 seconds. With an empty list the panel explains how to set it up.
+and **Check now** forces a check at most every 10 seconds. With an empty list the card says *Not connected* and its pop-up explains how to set it up.
 
 ## Settings
 
@@ -159,19 +159,20 @@ Public settings only; this file is sent to every browser.
 repository: until the files are there, a plain **COMCAST** wordmark stands in, and the browser console shows a 404
 for each missing file. That is expected and goes away once the files are added.
 
-**Colours.** The theme is built on the six colours of the Comcast spectrum, used for accents, icons, status and the
-gradient hairline at the top of every page. Text uses darker shades of each so it stays readable (WCAG AA).
-These values are the widely published ones; check them against the brand portal and change them in one place,
-the `:root` block of `src/assets/css/app.css`.
+**Colours: one theme.** Every colour is a variable in one file, `src/assets/css/theme.css`, built on the six colours
+of the Comcast spectrum. They are used as solid colours, one per area, and together only as the six-band brand stripe.
+The component styles (`app.css`) may not contain a single colour value: a test enforces it. The values are the
+widely published ones; check them against the brand portal and change them in `theme.css`. The rules are in
+[docs/THEME.md](docs/THEME.md).
 
 | Token | Hex | Used for |
 | --- | --- | --- |
-| `--omw-yellow` | `#FCB711` | Pins, highlights |
-| `--omw-orange` | `#F37021` | Team & support |
-| `--omw-red` | `#CC004C` | Production monitoring |
-| `--omw-purple` | `#6460AA` | Wiki & knowledge |
-| `--omw-blue` | `#0089D0` | Applications, primary actions (`#0072AD` for text) |
-| `--omw-green` | `#0DB14B` | Engineering, healthy status |
+| `--brand-yellow` | `#FCB711` | Favorites, slow status |
+| `--brand-orange` | `#F37021` | Team & support |
+| `--brand-red` | `#CC004C` | Production monitoring, down status |
+| `--brand-purple` | `#6460AA` | Wiki & knowledge |
+| `--brand-blue` | `#0089D0` | Applications (buttons use `#0072AD` so white text passes WCAG AA) |
+| `--brand-green` | `#0DB14B` | Engineering, operational status |
 
 **Team mark.** The Orion Middleware mark is the Orion constellation with its brightest stars in the spectrum colours
 (`omwOrionMark` in `src/app/components/shared/brand.components.js`, and `src/assets/favicon.svg`).
@@ -216,21 +217,23 @@ URI (see *Sign-in*).
 server.js               HTTP server: security headers, /health, stages below, static files
 local-auth.js           team account sign-in (from IndirectUI)
 sso-auth.js             Entra ID sign-in (from IndirectUI; return URLs point at portal pages)
-health-checks.js        production pulse: validates health-checks.json, checks on demand, keeps 30 results
+health-checks.js        production health: validates health-checks.json, checks on demand, keeps 30 results
 static-files.js         serves dist/ (from IndirectUI; portal routes)
 health-checks.json      services to check (empty: fill in from health-checks.example.json)
 server.properties       local settings (placeholders only in git)
 manifest.yml            Cloud Foundry
 src/
-  index.html            shell: top bar, account and theme menus, search palette, toast
+  index.html            shell: top bar, account and theme menu, search, toast
   config.js             public settings
   portal-links.js       the catalog of links, quick links and team updates
   theme.js, bootstrap.js
-  assets/css/app.css    the design system: tokens, light/dark, every component
+  assets/css/theme.css  the theme: every colour, font, radius, shadow (light and dark)
+  assets/css/app.css    components, using theme variables only
   assets/brand/         Comcast logo files go here
   app/app.js            routes, session handling, keyboard shortcuts
   app/services/         auth, portal catalog (search, pins, recents), health
-  app/components/       login, home, shared (brand logo, Orion mark, palette, sparkline, menus, reveal, pointer glow)
+  app/components/       login, home, shared (brand logo, Orion mark, search, sparkline, menu, pop-ups, pointer glow)
 tests/                  *.spec.js (browser) and *.server.test.cjs (server)
+docs/THEME.md           the theme rules
 docs/screenshots/       images in this README
 ```

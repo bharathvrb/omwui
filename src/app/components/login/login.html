@@ -1,119 +1,68 @@
-<div class="omw-auth">
-  <section class="omw-auth-art" aria-label="About the Orion Middleware portal">
-    <div class="omw-aurora" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-    <div class="omw-starfield" aria-hidden="true"></div>
+<div class="omw-login">
+  <div class="omw-login-bg" aria-hidden="true">
+    <div class="omw-orbit omw-orbit-1"><i class="tone-blue" style="--angle: 20deg"></i><i class="tone-yellow" style="--angle: 200deg"></i></div>
+    <div class="omw-orbit omw-orbit-2"><i class="tone-red" style="--angle: 120deg"></i><i class="tone-green" style="--angle: 300deg"></i></div>
+    <div class="omw-orbit omw-orbit-3"><i class="tone-purple" style="--angle: 250deg"></i><i class="tone-orange" style="--angle: 60deg"></i></div>
+  </div>
 
-    <div class="omw-auth-art-top">
-      <omw-brand-logo tone="dark" class="omw-auth-logo"></omw-brand-logo>
-      <span class="omw-auth-pill"><span class="omw-live-dot" aria-hidden="true"></span>Internal · Orion Middleware</span>
-    </div>
+  <header class="omw-login-top">
+    <omw-brand-logo></omw-brand-logo>
+    <button type="button" class="omw-icon-btn" ng-click="cycleTheme()" aria-label="Theme: {{themePreference}}" title="Theme: {{themePreference}}">
+      <i class="bi" ng-class="themeIcon()" aria-hidden="true"></i>
+    </button>
+  </header>
 
-    <omw-orion-mark variant="hero" class="omw-auth-constellation"></omw-orion-mark>
+  <section class="omw-login-card" aria-labelledby="signin-title">
+    <omw-orion-mark class="omw-mark-tile omw-mark-lg"></omw-orion-mark>
+    <h1 id="signin-title">{{team.name}}</h1>
+    <p class="omw-login-sub">{{team.tagline}}</p>
 
-    <div class="omw-auth-art-body">
-      <p class="omw-eyebrow">{{team.tagline}}</p>
-      <h2 class="omw-auth-headline">One portal for<br><span class="omw-spectrum-text">everything Orion.</span></h2>
-      <p class="omw-auth-lead">Launch the team’s applications, find the wiki and runbooks, and see production health the moment you sign in.</p>
-      <ul class="omw-auth-features">
-        <li><span class="omw-feature-icon omw-tone-blue" aria-hidden="true"><i class="bi bi-grid-1x2-fill"></i></span>
-          <div><strong>Every team tool, one click away</strong><small>Quote Management, dashboards, pipelines and more</small></div></li>
-        <li><span class="omw-feature-icon omw-tone-red" aria-hidden="true"><i class="bi bi-activity"></i></span>
-          <div><strong>Live production pulse</strong><small>Service health checked by the portal, not by you</small></div></li>
-        <li><span class="omw-feature-icon omw-tone-purple" aria-hidden="true"><i class="bi bi-journal-richtext"></i></span>
-          <div><strong>Wiki, runbooks and on-call</strong><small>Search all of it with {{shortcutKey}} K</small></div></li>
-      </ul>
-    </div>
+    <p class="omw-pill omw-login-notice" ng-if="notice" role="status"><i class="bi" ng-class="notice.icon" aria-hidden="true"></i>{{notice.text}}</p>
 
-    <div class="omw-auth-art-foot">
-      <span class="omw-spectrum-bar" aria-hidden="true"></span>
-      <span>{{team.name}} · Comcast</span>
-    </div>
+    <button type="button" class="omw-btn omw-btn-primary omw-btn-lg" ng-click="signIn()" ng-disabled="!ssoConfigured || signingIn">
+      <i class="bi" ng-class="signingIn ? 'bi-arrow-repeat omw-spin' : 'bi-microsoft'" aria-hidden="true"></i>
+      <span>{{signingIn ? 'Redirecting…' : 'Sign in with Comcast SSO'}}</span>
+    </button>
+    <p class="omw-login-hint" ng-if="!ssoConfigured" role="status">SSO is not set up on this server yet.</p>
+    <p class="omw-login-hint omw-text-bad" ng-if="authError" role="alert">{{authError}}</p>
+
+    <button type="button" class="omw-btn omw-btn-ghost" ng-if="localEnabled" ng-click="ui.localOpen = true" aria-haspopup="dialog">
+      Use a team account
+    </button>
   </section>
 
-  <section class="omw-auth-panel" aria-labelledby="signin-title">
-    <div class="omw-auth-panel-top">
-      <omw-brand-logo class="omw-auth-panel-logo"></omw-brand-logo>
-      <button type="button" class="omw-icon-btn" ng-click="cycleTheme()" aria-label="Theme: {{themePreference}}. Change theme" title="Theme: {{themePreference}}">
-        <i class="bi" ng-class="themeIcon()" aria-hidden="true"></i>
-      </button>
-    </div>
+  <footer class="omw-login-foot">
+    <span class="omw-stripe" aria-hidden="true"></span>
+    <span>Comcast · Internal</span>
+  </footer>
 
-    <div class="omw-auth-card">
-      <div class="omw-auth-card-head">
-        <omw-orion-mark class="omw-auth-badge"></omw-orion-mark>
-        <h1 id="signin-title">Welcome back</h1>
-        <p>Sign in with your Comcast account to open the {{team.name}} portal.</p>
-      </div>
-
-      <div class="omw-alert omw-alert-info" ng-if="notice" role="status">
-        <i class="bi" ng-class="notice.icon" aria-hidden="true"></i><span>{{notice.text}}</span>
-      </div>
-
-      <button type="button" class="omw-btn omw-btn-sso" ng-click="signIn()" ng-disabled="!ssoConfigured || signingIn || localSigningIn">
-        <span class="omw-btn-sso-icon" aria-hidden="true"><i class="bi" ng-class="signingIn ? 'bi-arrow-repeat omw-spin' : 'bi-microsoft'"></i></span>
-        <span class="omw-btn-sso-text">
-          <strong>{{signingIn ? 'Redirecting to Microsoft…' : 'Continue with Comcast SSO'}}</strong>
-          <small>Microsoft Entra ID · single sign-on</small>
-        </span>
-        <i class="bi bi-arrow-right omw-btn-sso-go" aria-hidden="true" ng-if="!signingIn"></i>
-      </button>
-
-      <div class="omw-alert omw-alert-danger" ng-if="authError" role="alert">
-        <i class="bi bi-exclamation-triangle" aria-hidden="true"></i><span>{{authError}}</span>
-      </div>
-      <div class="omw-alert omw-alert-muted" ng-if="!ssoConfigured && !authError" role="status">
-        <i class="bi bi-info-circle" aria-hidden="true"></i>
-        <span><strong>SSO is not set up on this server yet.</strong> Add the Entra ID app registration
-          (<code>AZURE_CLIENT_ID</code>, <code>AZURE_TENANT_ID</code>, <code>AZURE_CLIENT_SECRET</code>) to the server settings.</span>
-      </div>
-
-      <div class="omw-auth-local" ng-if="localEnabled || localError">
-        <button type="button" class="omw-disclosure" ng-click="ui.showLocal = !ui.showLocal" aria-controls="local-signin" aria-expanded="{{ui.showLocal}}">
-          <span class="omw-disclosure-line" aria-hidden="true"></span>
-          <span>Use a team account instead</span>
-          <i class="bi" ng-class="ui.showLocal ? 'bi-chevron-up' : 'bi-chevron-down'" aria-hidden="true"></i>
-          <span class="omw-disclosure-line" aria-hidden="true"></span>
-        </button>
-        <form id="local-signin" name="localForm" class="omw-local-form" ng-if="ui.showLocal" ng-submit="signInLocal()" novalidate aria-label="Sign in with a team account">
-          <label class="omw-field">
-            <span>Username</span>
-            <span class="omw-input">
-              <i class="bi bi-person" aria-hidden="true"></i>
-              <input type="text" name="username" ng-model="credentials.username" autocomplete="username" autocapitalize="none"
-                     spellcheck="false" maxlength="128" required ng-disabled="localSigningIn" omw-autofocus>
-            </span>
-          </label>
-          <label class="omw-field">
-            <span>Password</span>
-            <span class="omw-input">
-              <i class="bi bi-lock" aria-hidden="true"></i>
-              <input type="password" ng-attr-type="{{ui.passwordVisible ? 'text' : 'password'}}" name="password" ng-model="credentials.password"
-                     autocomplete="current-password" maxlength="1024" required ng-disabled="localSigningIn">
-              <button type="button" class="omw-input-action" ng-click="ui.passwordVisible = !ui.passwordVisible"
-                      ng-attr-aria-label="{{ui.passwordVisible ? 'Hide password' : 'Show password'}}" aria-pressed="{{ui.passwordVisible}}">
-                <i class="bi" ng-class="ui.passwordVisible ? 'bi-eye-slash' : 'bi-eye'" aria-hidden="true"></i>
-              </button>
-            </span>
-          </label>
-          <div class="omw-alert omw-alert-danger" ng-if="localError" role="alert">
-            <i class="bi bi-exclamation-triangle" aria-hidden="true"></i><span>{{localError}}</span>
-          </div>
-          <button type="submit" class="omw-btn omw-btn-secondary" ng-disabled="!localEnabled || localForm.$invalid || localSigningIn || signingIn">
-            <i class="bi" ng-class="localSigningIn ? 'bi-arrow-repeat omw-spin' : 'bi-box-arrow-in-right'" aria-hidden="true"></i>
-            <span>{{localSigningIn ? 'Signing in…' : 'Sign in'}}</span>
+  <dialog class="omw-dialog omw-dialog-sm" omw-dialog="ui.localOpen" aria-labelledby="local-title">
+    <form class="omw-dialog-body" name="localForm" ng-submit="signInLocal()" novalidate>
+      <header class="omw-dialog-head">
+        <h2 id="local-title">Team account</h2>
+        <button type="button" class="omw-icon-btn" ng-click="ui.localOpen = false" aria-label="Close"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+      </header>
+      <label class="omw-field">
+        <span>Username</span>
+        <input type="text" name="username" ng-model="credentials.username" autocomplete="username" autocapitalize="none"
+               spellcheck="false" maxlength="128" required ng-disabled="localSigningIn" autofocus>
+      </label>
+      <label class="omw-field">
+        <span>Password</span>
+        <span class="omw-input-wrap">
+          <input type="password" ng-attr-type="{{ui.passwordVisible ? 'text' : 'password'}}" name="password" ng-model="credentials.password"
+                 autocomplete="current-password" maxlength="1024" required ng-disabled="localSigningIn">
+          <button type="button" class="omw-input-action" ng-click="ui.passwordVisible = !ui.passwordVisible"
+                  ng-attr-aria-label="{{ui.passwordVisible ? 'Hide password' : 'Show password'}}" aria-pressed="{{ui.passwordVisible}}">
+            <i class="bi" ng-class="ui.passwordVisible ? 'bi-eye-slash' : 'bi-eye'" aria-hidden="true"></i>
           </button>
-        </form>
-      </div>
-
-      <ul class="omw-trust" aria-label="How sign-in is protected">
-        <li><i class="bi bi-shield-lock" aria-hidden="true"></i>With SSO your password goes only to Microsoft</li>
-        <li><i class="bi bi-cookie" aria-hidden="true"></i>Session kept in a secure, HttpOnly cookie</li>
-      </ul>
-    </div>
-
-    <p class="omw-auth-help">
-      <a ng-if="supportUrl" ng-href="{{supportUrl}}" target="_blank" rel="noopener noreferrer">Trouble signing in? Get help <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
-      <span ng-if="!supportUrl">For Orion Middleware team members and partners.</span>
-    </p>
-  </section>
+        </span>
+      </label>
+      <p class="omw-pill omw-pill-bad" ng-if="localError" role="alert"><i class="bi bi-exclamation-circle" aria-hidden="true"></i>{{localError}}</p>
+      <button type="submit" class="omw-btn omw-btn-primary" ng-disabled="localForm.$invalid || localSigningIn">
+        <i class="bi bi-arrow-repeat omw-spin" ng-if="localSigningIn" aria-hidden="true"></i>
+        <span>{{localSigningIn ? 'Signing in…' : 'Sign in'}}</span>
+      </button>
+    </form>
+  </dialog>
 </div>

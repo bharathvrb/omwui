@@ -50,8 +50,7 @@ angular.module('omwPortal')
             }
         };
     }])
-    // The Orion Middleware mark: the Orion constellation, its six brightest stars in the brand spectrum.
-    // variant="hero" adds a field of background stars and the slow line-drawing animation.
+    // The Orion Middleware mark: the Orion constellation, its six brightest stars in the six Comcast colours.
     .directive('omwOrionMark', [function() {
         var STARS = [
             { id: 'meissa', x: 50, y: 12, r: 2.6, tone: 'yellow' },
@@ -67,41 +66,25 @@ angular.module('omwPortal')
             ['meissa', 'betelgeuse'], ['meissa', 'bellatrix'], ['betelgeuse', 'alnitak'], ['bellatrix', 'mintaka'],
             ['alnitak', 'alnilam'], ['alnilam', 'mintaka'], ['alnitak', 'saiph'], ['mintaka', 'rigel']
         ];
-        // Fixed positions so the background never jumps between visits.
-        var FIELD = [
-            [8, 8, .6], [18, 52, .5], [12, 84, .7], [88, 14, .5], [92, 62, .6], [84, 110, .5], [62, 6, .4], [6, 114, .5],
-            [36, 44, .4], [66, 78, .5], [22, 70, .4], [94, 92, .4], [44, 108, .5], [80, 46, .4], [56, 92, .4], [30, 6, .5]
-        ];
         var byId = {};
         STARS.forEach(function(star) { byId[star.id] = star; });
 
-        function svg(hero) {
-            var lines = LINES.map(function(pair, index) {
+        var SVG = '<svg viewBox="0 0 100 120" focusable="false" aria-hidden="true">' +
+            LINES.map(function(pair) {
                 var a = byId[pair[0]];
                 var b = byId[pair[1]];
-                var length = Math.round(Math.hypot(b.x - a.x, b.y - a.y) * 10) / 10;
-                return '<line class="omw-orion-line" x1="' + a.x + '" y1="' + a.y + '" x2="' + b.x + '" y2="' + b.y +
-                    '" style="--len:' + length + ';--i:' + index + '"/>';
-            }).join('');
-            var stars = STARS.map(function(star, index) {
-                return '<g class="omw-orion-star omw-tone-' + star.tone + '" style="--i:' + index + '">' +
-                    (hero ? '<circle class="omw-orion-halo" cx="' + star.x + '" cy="' + star.y + '" r="' + (star.r * 2.6) + '"/>' : '') +
-                    '<circle class="omw-orion-core" cx="' + star.x + '" cy="' + star.y + '" r="' + star.r + '"/></g>';
-            }).join('');
-            var field = hero ? FIELD.map(function(dot, index) {
-                return '<circle class="omw-orion-field" cx="' + dot[0] + '" cy="' + dot[1] + '" r="' + dot[2] + '" style="--i:' + index + '"/>';
-            }).join('') : '';
-            return '<svg viewBox="0 0 100 120" focusable="false" aria-hidden="true">' + field +
-                '<g class="omw-orion-lines">' + lines + '</g>' + stars + '</svg>';
-        }
+                return '<line class="omw-orion-line" x1="' + a.x + '" y1="' + a.y + '" x2="' + b.x + '" y2="' + b.y + '"/>';
+            }).join('') +
+            STARS.map(function(star) {
+                return '<circle class="omw-orion-core tone-' + star.tone + '" cx="' + star.x + '" cy="' + star.y + '" r="' + (star.r * 1.6).toFixed(1) + '"/>';
+            }).join('') +
+            '</svg>';
 
         return {
             restrict: 'E',
-            link: function(scope, element, attrs) {
-                var hero = attrs.variant === 'hero';
+            link: function(scope, element) {
                 element[0].classList.add('omw-orion-mark');
-                if (hero) element[0].classList.add('omw-orion-hero');
-                element[0].innerHTML = svg(hero);
+                element[0].innerHTML = SVG;
             }
         };
     }]);

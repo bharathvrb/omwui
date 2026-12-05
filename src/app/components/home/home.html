@@ -1,281 +1,243 @@
 <div class="omw-home" omw-pointer-glow>
 
-  <!-- ===== Hero ===== -->
-  <section class="omw-hero" aria-labelledby="hero-title">
-    <div class="omw-aurora" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-    <div class="omw-starfield" aria-hidden="true"></div>
-    <omw-orion-mark variant="hero" class="omw-hero-constellation"></omw-orion-mark>
-
-    <div class="omw-hero-main">
-      <p class="omw-eyebrow"><i class="bi bi-calendar3" aria-hidden="true"></i> {{dateLabel}}</p>
-      <h1 id="hero-title">{{greeting}}, <span class="omw-spectrum-text">{{currentUser.firstName}}</span></h1>
-      <p class="omw-hero-lead">Your launchpad for {{team.name}}: the team’s applications, knowledge and production health in one place.</p>
-
-      <button type="button" class="omw-hero-search" ng-click="openPalette()" aria-haspopup="dialog">
-        <i class="bi bi-search" aria-hidden="true"></i>
-        <span>Search {{links.length}} tools, wiki pages and dashboards</span>
-        <span class="omw-hero-search-keys" aria-hidden="true"><kbd>{{shortcutKey}}</kbd><kbd>K</kbd></span>
-      </button>
-
-      <nav class="omw-quick-row" aria-label="Quick links">
-        <button type="button" class="omw-quick" ng-repeat="link in quickLinks" ng-click="open(link)"
-                ng-class="['omw-tone-' + link.category.tone, {'is-unlinked': !link.linked}]"
-                aria-label="{{link.title}}{{link.linked ? ', opens in a new tab' : ', link coming soon'}}">
-          <span class="omw-quick-icon" aria-hidden="true"><i class="bi" ng-class="link.icon"></i></span>
-          <span class="omw-quick-text"><strong>{{link.title}}</strong><small>{{link.category.label}}</small></span>
-          <i class="bi bi-arrow-up-right omw-quick-go" aria-hidden="true"></i>
-        </button>
-      </nav>
+  <section class="omw-welcome">
+    <div>
+      <p class="omw-date">{{dateLabel}}</p>
+      <h1>{{greeting}}, {{currentUser.firstName}}</h1>
     </div>
-
-    <div class="omw-hero-side">
-      <button type="button" class="omw-stat omw-stat-pulse" ng-click="scrollTo('pulse')" ng-class="'is-' + (health.overall || healthState)">
-        <span class="omw-stat-label"><span class="omw-status-dot" aria-hidden="true"></span>Production</span>
-        <strong ng-if="healthState === 'ready'">{{health.healthy}}<span>/{{health.services.length}}</span></strong>
-        <strong ng-if="healthState !== 'ready'">—</strong>
-        <small ng-if="healthState === 'ready'">{{health.headline}}</small>
-        <small ng-if="healthState === 'loading'">Checking services…</small>
-        <small ng-if="healthState === 'empty'">Add services to watch</small>
-        <small ng-if="healthState === 'error'">Health unavailable</small>
+    <div class="omw-welcome-side">
+      <button type="button" class="omw-news-pill" ng-if="announcements.length" ng-click="updates.open = true" aria-haspopup="dialog">
+        <span class="omw-badge">New</span><span class="omw-news-title">{{announcements[0].title}}</span><i class="bi bi-chevron-right" aria-hidden="true"></i>
       </button>
-      <button type="button" class="omw-stat" ng-click="scrollTo('launchpad')">
-        <span class="omw-stat-label"><i class="bi bi-grid-3x3-gap" aria-hidden="true"></i>Tools linked</span>
-        <strong>{{linkedCount}}<span>/{{links.length}}</span></strong>
-        <small>across {{categories.length}} areas</small>
-      </button>
-      <button type="button" class="omw-stat" ng-click="scrollTo('shortcuts')">
-        <span class="omw-stat-label"><i class="bi bi-star" aria-hidden="true"></i>Your shortcuts</span>
-        <strong>{{pinned.length}}</strong>
-        <small>{{pinned.length ? 'pinned in this browser' : 'star a tool to pin it'}}</small>
-      </button>
-    </div>
-
-    <div class="omw-clocks" ng-if="clocks.length" aria-label="Team time zones">
-      <div class="omw-clock" ng-repeat="clock in clocks" ng-class="{'is-working': clock.working}">
-        <span class="omw-clock-dot" aria-hidden="true"></span>
-        <span class="omw-clock-label">{{clock.label}}</span>
-        <strong>{{clock.time}}</strong>
-        <small>{{clock.day}} · {{clock.zone}}</small>
+      <div class="omw-clocks" ng-if="clocks.length" aria-label="Team clocks">
+        <span class="omw-clock" ng-repeat="clock in clocks" ng-class="{'is-working': clock.working}" title="{{clock.name}}{{clock.working ? ', office hours' : ''}}">
+          <i aria-hidden="true"></i><b>{{clock.label}}</b>{{clock.time}}
+        </span>
       </div>
     </div>
   </section>
 
-  <!-- ===== Shortcuts ===== -->
-  <section class="omw-section omw-shortcuts" id="shortcuts" tabindex="-1" aria-labelledby="shortcuts-title" omw-reveal>
-    <div class="omw-section-head">
-      <div>
-        <h2 id="shortcuts-title"><i class="bi bi-star-fill omw-tone-text-yellow" aria-hidden="true"></i> Your shortcuts</h2>
-        <p>Pinned tools and the ones you opened last. Kept in this browser only.</p>
-      </div>
-    </div>
-    <div class="omw-tiles" ng-if="pinned.length || recent.length">
-      <div class="omw-tile" ng-repeat="link in pinned" ng-class="['omw-tone-' + link.category.tone, {'is-unlinked': !link.linked}]">
-        <button type="button" class="omw-tile-hit" ng-click="open(link)" aria-label="{{link.title}}{{link.linked ? ', opens in a new tab' : ', link coming soon'}}">
-          <span class="omw-tile-icon" aria-hidden="true"><i class="bi" ng-class="link.icon"></i></span>
-          <span class="omw-tile-text"><strong>{{link.title}}</strong><small>{{link.linked ? link.host : 'Link coming soon'}}</small></span>
-        </button>
-        <button type="button" class="omw-pin is-pinned" ng-click="togglePin(link, $event)" aria-pressed="true" aria-label="Unpin {{link.title}}" title="Unpin">
-          <i class="bi bi-star-fill" aria-hidden="true"></i>
-        </button>
-      </div>
-      <div class="omw-tile omw-tile-recent" ng-repeat="link in recent" ng-class="'omw-tone-' + link.category.tone">
-        <button type="button" class="omw-tile-hit" ng-click="open(link)" aria-label="{{link.title}}, recently opened, opens in a new tab">
-          <span class="omw-tile-icon" aria-hidden="true"><i class="bi" ng-class="link.icon"></i></span>
-          <span class="omw-tile-text"><strong>{{link.title}}</strong><small><i class="bi bi-clock-history" aria-hidden="true"></i> Recent</small></span>
-        </button>
-        <button type="button" class="omw-pin" ng-click="togglePin(link, $event)" aria-pressed="false" aria-label="Pin {{link.title}}" title="Pin">
-          <i class="bi bi-star" aria-hidden="true"></i>
-        </button>
-      </div>
-    </div>
-    <div class="omw-empty-inline" ng-if="!pinned.length && !recent.length">
-      <span class="omw-empty-stars" aria-hidden="true"><i class="bi bi-star"></i><i class="bi bi-star-fill"></i><i class="bi bi-star"></i></span>
-      <div><strong>Nothing pinned yet</strong><p>Select the <i class="bi bi-star" aria-label="star"></i> on any tool below to keep it here. Tools you open also show up here.</p></div>
-    </div>
-  </section>
+  <div class="omw-board">
+    <div class="omw-board-main">
 
-  <!-- ===== Pulse + side ===== -->
-  <div class="omw-split">
-    <section class="omw-panel omw-pulse" id="pulse" tabindex="-1" aria-labelledby="pulse-title" omw-reveal>
-      <div class="omw-panel-head">
-        <div>
-          <p class="omw-kicker"><span class="omw-live-dot" aria-hidden="true"></span>Live</p>
-          <h2 id="pulse-title">Production pulse</h2>
-        </div>
-        <div class="omw-panel-tools">
-          <span class="omw-overall" ng-if="healthState === 'ready'" ng-class="'is-' + health.overall" role="status">
-            <span class="omw-status-dot" aria-hidden="true"></span>{{health.headline}}
-          </span>
-          <span class="omw-updated" ng-if="health.checkedAt">Checked {{ago(health.checkedAt)}}</span>
-          <button type="button" class="omw-icon-btn" ng-click="loadHealth(true)" ng-disabled="healthRefreshing || healthState === 'empty'"
-                  aria-label="Check production health now" title="Check now">
-            <i class="bi bi-arrow-clockwise" ng-class="{'omw-spin': healthRefreshing}" aria-hidden="true"></i>
+      <section class="omw-card" aria-labelledby="fav-title">
+        <header class="omw-card-head">
+          <h2 id="fav-title">Favorites</h2>
+          <span class="omw-label" ng-if="suggested">Suggested</span>
+          <button type="button" class="omw-btn omw-btn-ghost omw-btn-sm" ng-click="openTools('all')" aria-haspopup="dialog">
+            <i class="bi bi-plus-lg" aria-hidden="true"></i><span>Add</span>
+          </button>
+        </header>
+        <div class="omw-dock">
+          <button type="button" class="omw-dock-item" ng-repeat="link in dock track by link.id" ng-click="open(link)"
+                  ng-class="['tone-' + link.category.tone, {'is-soon': !link.linked}]"
+                  aria-label="{{link.title}}{{link.linked ? ', opens in a new tab' : ', coming soon'}}" title="{{link.title}}">
+            <span class="omw-icon-tile omw-icon-xl" aria-hidden="true"><i class="bi" ng-class="link.icon"></i></span>
+            <span class="omw-dock-label">{{link.title}}</span>
           </button>
         </div>
-      </div>
-
-      <div class="omw-alert omw-alert-warning" ng-if="healthError && health" role="status">
-        <i class="bi bi-wifi-off" aria-hidden="true"></i><span>{{healthError}}</span>
-      </div>
-
-      <div class="omw-pulse-loading" ng-if="healthState === 'loading'" aria-live="polite">
-        <div class="omw-skeleton" ng-repeat="n in [1,2,3]"></div>
-        <span class="omw-visually-hidden">Checking production services…</span>
-      </div>
-
-      <div class="omw-pulse-empty" ng-if="healthState === 'empty' || healthState === 'error'">
-        <div class="omw-radar" aria-hidden="true"><i></i><i></i><i></i><span></span></div>
-        <div>
-          <h3 ng-if="healthState === 'empty'">Choose the services to watch</h3>
-          <h3 ng-if="healthState === 'error'">Production health is unavailable</h3>
-          <p ng-if="healthState === 'empty'">The portal checks each service’s health URL from its own server and shows status, response time and
-            availability here. List the services in <code>health-checks.json</code> on the server; see the README.</p>
-          <p ng-if="healthState === 'error'">{{healthError}}</p>
-        </div>
-      </div>
-
-      <div class="omw-pulse-groups" ng-if="healthState === 'ready'">
-        <div class="omw-pulse-group" ng-repeat="group in health.groups">
-          <p class="omw-pulse-group-name">{{group.name}} <span>{{group.services.length}}</span></p>
-          <div class="omw-pulse-grid">
-            <article class="omw-pulse-card" ng-repeat="service in group.services track by service.id" ng-class="'is-' + service.status">
-              <header>
-                <span class="omw-status-dot" aria-hidden="true"></span>
-                <h3>{{service.name}}</h3>
-                <span class="omw-chip omw-chip-sm">{{service.environment}}</span>
-              </header>
-              <p class="omw-pulse-status">{{service.statusLabel}}<span ng-if="service.detail"> · {{service.detail}}</span></p>
-              <div class="omw-pulse-metrics">
-                <div><small>Response</small><strong>{{latency(service.latencyMs)}}</strong></div>
-                <div><small>Availability</small><strong>{{service.availability === null ? '—' : service.availability + '%'}}</strong></div>
-                <div><small>HTTP</small><strong>{{service.httpStatus || '—'}}</strong></div>
-              </div>
-              <omw-sparkline history="service.history" status="{{service.status}}"></omw-sparkline>
-              <footer>
-                <span class="omw-mono">{{service.host}}</span>
-                <button type="button" class="omw-link-btn" ng-if="service.dashboardUrl" ng-click="openDashboard(service)">
-                  Dashboard <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
-                </button>
-              </footer>
-            </article>
-          </div>
-        </div>
-      </div>
-
-      <div class="omw-pulse-links" aria-label="Monitoring tools">
-        <p>Go deeper</p>
-        <button type="button" class="omw-chip-btn" ng-repeat="link in monitoringLinks" ng-click="open(link)" ng-class="{'is-unlinked': !link.linked}"
-                aria-label="{{link.title}}{{link.linked ? ', opens in a new tab' : ', link coming soon'}}">
-          <i class="bi" ng-class="link.icon" aria-hidden="true"></i>{{link.title}}
-        </button>
-      </div>
-    </section>
-
-    <aside class="omw-side">
-      <section class="omw-panel" aria-labelledby="news-title" omw-reveal>
-        <div class="omw-panel-head">
-          <h2 id="news-title"><i class="bi bi-megaphone" aria-hidden="true"></i> Team updates</h2>
-        </div>
-        <ol class="omw-news" ng-if="announcements.length">
-          <li ng-repeat="item in announcements" ng-class="'omw-tone-' + item.tone">
-            <span class="omw-news-icon" aria-hidden="true"><i class="bi" ng-class="item.icon"></i></span>
-            <div>
-              <time ng-if="item.date">{{item.date | date:'MMM d, y'}}</time>
-              <strong>{{item.title}}</strong>
-              <p>{{item.text}}</p>
-            </div>
-          </li>
-        </ol>
-        <p class="omw-muted" ng-if="!announcements.length">No updates right now.</p>
       </section>
 
-      <section class="omw-panel omw-help" aria-labelledby="help-title" omw-reveal>
-        <div class="omw-panel-head">
-          <h2 id="help-title"><i class="bi bi-life-preserver" aria-hidden="true"></i> Need a hand?</h2>
+      <section class="omw-areas" aria-label="Explore">
+        <button type="button" class="omw-tile" ng-repeat="category in categories track by category.id" ng-class="'tone-' + category.tone"
+                ng-click="openTools(category.id)" aria-haspopup="dialog">
+          <span class="omw-icon-tile omw-icon-lg" aria-hidden="true"><i class="bi" ng-class="category.icon"></i></span>
+          <i class="bi omw-tile-watermark" ng-class="category.icon" aria-hidden="true"></i>
+          <span class="omw-tile-name">{{category.label}}</span>
+          <span class="omw-tile-count">{{countIn(category.id)}} {{countIn(category.id) === 1 ? 'tool' : 'tools'}}</span>
+          <i class="bi bi-arrow-up-right omw-tile-go" aria-hidden="true"></i>
+        </button>
+        <button type="button" class="omw-tile omw-tile-search tone-neutral" ng-click="openPalette()" aria-haspopup="dialog">
+          <span class="omw-icon-tile omw-icon-lg" aria-hidden="true"><i class="bi bi-search"></i></span>
+          <span class="omw-tile-name">Search everything</span>
+          <span class="omw-tile-count"><kbd>{{shortcutKey}} K</kbd></span>
+        </button>
+      </section>
+    </div>
+
+    <aside class="omw-board-side">
+      <section class="omw-card omw-health" ng-class="'is-' + (health.overall || healthState)" aria-labelledby="health-title">
+        <header class="omw-card-head">
+          <h2 id="health-title">Production</h2>
+          <span class="omw-live" ng-if="healthState === 'ready'"><i aria-hidden="true"></i>Live</span>
+          <button type="button" class="omw-icon-btn omw-icon-btn-sm" ng-click="loadHealth(true)" ng-disabled="healthRefreshing || healthState !== 'ready'"
+                  aria-label="Check now" title="Check now">
+            <i class="bi bi-arrow-clockwise" ng-class="{'omw-spin': healthRefreshing}" aria-hidden="true"></i>
+          </button>
+        </header>
+
+        <div class="omw-health-summary">
+          <div class="omw-donut-wrap">
+            <svg class="omw-donut" viewBox="0 0 120 120" aria-hidden="true">
+              <circle class="omw-donut-track" cx="60" cy="60" r="50" pathLength="100"></circle>
+              <circle class="omw-donut-seg" ng-repeat="seg in donut" ng-class="'is-' + seg.status" cx="60" cy="60" r="50" pathLength="100"
+                      ng-attr-stroke-dasharray="{{seg.length}} 100" ng-attr-stroke-dashoffset="{{seg.offset}}"></circle>
+            </svg>
+            <div class="omw-donut-center" aria-hidden="true">
+              <strong ng-if="healthState === 'ready'">{{health.healthy}}<small>/{{health.services.length}}</small></strong>
+              <i ng-if="healthState !== 'ready'" class="bi" ng-class="healthState === 'loading' ? 'bi-three-dots' : 'bi-plug'"></i>
+            </div>
+          </div>
+          <div class="omw-health-text" role="status">
+            <p class="omw-status-line"><span class="omw-dot" aria-hidden="true"></span>{{healthState === 'ready' ? health.headline : healthState === 'loading' ? 'Checking…' : healthState === 'empty' ? 'Not connected' : 'Unavailable'}}</p>
+            <small ng-if="healthState === 'ready'">Checked {{ago(health.checkedAt)}}</small>
+            <small ng-if="healthState === 'empty'">No services listed yet</small>
+            <small ng-if="healthError">{{healthError}}</small>
+          </div>
         </div>
-        <ul class="omw-help-list">
-          <li ng-repeat="link in helpLinks">
-            <button type="button" ng-click="open(link)" ng-class="['omw-tone-' + link.category.tone, {'is-unlinked': !link.linked}]"
-                    aria-label="{{link.title}}{{link.linked ? ', opens in a new tab' : ', link coming soon'}}">
-              <span class="omw-help-icon" aria-hidden="true"><i class="bi" ng-class="link.icon"></i></span>
-              <span><strong>{{link.title}}</strong><small>{{link.description}}</small></span>
-              <i class="bi bi-chevron-right" aria-hidden="true"></i>
+
+        <ul class="omw-service-list" ng-if="healthState === 'ready'">
+          <li ng-repeat="service in health.services | limitTo:5 track by service.id">
+            <button type="button" ng-class="'is-' + service.status" ng-click="openPulse(service)" aria-haspopup="dialog">
+              <span class="omw-dot" aria-hidden="true"></span>
+              <span class="omw-service-name">{{service.name}}</span>
+              <span class="omw-service-value">{{service.status === 'down' ? 'Down' : latency(service.latencyMs)}}</span>
             </button>
           </li>
         </ul>
+        <button type="button" class="omw-btn omw-btn-soft omw-btn-block" ng-click="openPulse()" aria-haspopup="dialog">
+          {{healthState === 'empty' ? 'How to connect' : health.services.length > 5 ? 'All ' + health.services.length + ' services' : 'Details'}}
+          <i class="bi bi-arrow-right" aria-hidden="true"></i>
+        </button>
+      </section>
+
+      <section class="omw-card" aria-labelledby="help-title">
+        <header class="omw-card-head"><h2 id="help-title">Help</h2></header>
+        <div class="omw-help-grid">
+          <button type="button" class="omw-help-btn" ng-repeat="link in helpLinks track by link.id" ng-click="open(link)"
+                  ng-class="['tone-' + link.category.tone, {'is-soon': !link.linked}]"
+                  aria-label="{{link.title}}{{link.linked ? ', opens in a new tab' : ', coming soon'}}">
+            <span class="omw-icon-tile" aria-hidden="true"><i class="bi" ng-class="link.icon"></i></span>
+            <span>{{link.title}}</span>
+          </button>
+        </div>
       </section>
     </aside>
   </div>
 
-  <!-- ===== Launchpad ===== -->
-  <section class="omw-section omw-launchpad" id="launchpad" tabindex="-1" aria-labelledby="launchpad-title" omw-reveal>
-    <div class="omw-section-head">
-      <div>
-        <h2 id="launchpad-title"><i class="bi bi-rocket-takeoff omw-tone-text-blue" aria-hidden="true"></i> Launchpad</h2>
-        <p>Every application, wiki page and dashboard the team uses. Star the ones you need every day.</p>
-      </div>
-      <label class="omw-filter">
-        <i class="bi bi-funnel" aria-hidden="true"></i>
-        <span class="omw-visually-hidden">Filter tools</span>
-        <input type="search" ng-model="filter.text" ng-model-options="{ debounce: 120 }" placeholder="Filter tools" maxlength="80" autocomplete="off">
-      </label>
-    </div>
+  <!-- ===== Tools pop-up ===== -->
+  <dialog class="omw-dialog omw-dialog-lg" omw-dialog="tools.open" aria-labelledby="tools-title">
+    <div class="omw-dialog-body">
+      <header class="omw-dialog-head">
+        <span class="omw-icon-tile" ng-class="activeCategory() ? 'tone-' + activeCategory().tone : 'tone-neutral'" aria-hidden="true">
+          <i class="bi" ng-class="activeCategory() ? activeCategory().icon : 'bi-grid-3x3-gap'"></i>
+        </span>
+        <h2 id="tools-title">{{activeCategory() ? activeCategory().label : 'All tools'}}</h2>
+        <label class="omw-search-field">
+          <i class="bi bi-search" aria-hidden="true"></i>
+          <span class="omw-visually-hidden">Filter tools</span>
+          <input type="search" ng-model="tools.text" ng-model-options="{ debounce: 100 }" placeholder="Filter" maxlength="80" autocomplete="off" autofocus>
+        </label>
+        <button type="button" class="omw-icon-btn" ng-click="tools.open = false" aria-label="Close"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+      </header>
 
-    <div class="omw-segments" role="tablist" aria-label="Areas">
-      <button type="button" role="tab" ng-click="setCategory('all')" ng-class="{'is-active': filter.category === 'all'}" aria-selected="{{filter.category === 'all'}}">
-        <i class="bi bi-grid-3x3-gap" aria-hidden="true"></i>All <span>{{countIn('all')}}</span>
-      </button>
-      <button type="button" role="tab" ng-repeat="category in categories" ng-click="setCategory(category.id)"
-              ng-class="['omw-tone-' + category.tone, {'is-active': filter.category === category.id}]" aria-selected="{{filter.category === category.id}}">
-        <i class="bi" ng-class="category.icon" aria-hidden="true"></i>{{category.label}} <span>{{countIn(category.id)}}</span>
-      </button>
-    </div>
+      <nav class="omw-tabs" aria-label="Areas">
+        <button type="button" ng-click="setCategory('all')" ng-class="{'is-active': tools.category === 'all'}" aria-pressed="{{tools.category === 'all'}}">
+          All <span>{{countIn('all')}}</span>
+        </button>
+        <button type="button" ng-repeat="category in categories track by category.id" ng-click="setCategory(category.id)"
+                ng-class="['tone-' + category.tone, {'is-active': tools.category === category.id}]" aria-pressed="{{tools.category === category.id}}">
+          <i class="omw-tab-dot" aria-hidden="true"></i>{{category.label}} <span>{{countIn(category.id)}}</span>
+        </button>
+      </nav>
 
-    <div class="omw-group" ng-repeat="group in groups track by group.category.id">
-      <div class="omw-group-head" ng-class="'omw-tone-' + group.category.tone">
-        <span class="omw-group-icon" aria-hidden="true"><i class="bi" ng-class="group.category.icon"></i></span>
-        <div><h3>{{group.category.label}}</h3><p>{{group.category.description}}</p></div>
-      </div>
-      <div class="omw-cards">
-        <article class="omw-card" ng-repeat="link in group.links track by link.id"
-                 ng-class="['omw-tone-' + link.category.tone, {'is-featured': link.featured && !filter.text, 'is-unlinked': !link.linked}]">
-          <div class="omw-card-top">
-            <span class="omw-card-icon" aria-hidden="true"><i class="bi" ng-class="link.icon"></i></span>
-            <span class="omw-chip omw-chip-sm omw-card-featured" ng-if="link.featured && !filter.text"><i class="bi bi-stars" aria-hidden="true"></i> Featured</span>
-            <button type="button" class="omw-pin" ng-click="togglePin(link, $event)" ng-class="{'is-pinned': isPinned(link)}"
-                    aria-pressed="{{isPinned(link)}}" aria-label="{{isPinned(link) ? 'Unpin' : 'Pin'}} {{link.title}}" title="{{isPinned(link) ? 'Unpin' : 'Pin to shortcuts'}}">
-              <i class="bi" ng-class="isPinned(link) ? 'bi-star-fill' : 'bi-star'" aria-hidden="true"></i>
-            </button>
+      <div class="omw-dialog-scroll">
+        <div class="omw-tool-group" ng-repeat="group in groups track by group.category.id">
+          <p class="omw-label" ng-if="tools.category === 'all' || tools.text">{{group.category.label}}</p>
+          <div class="omw-tool-grid">
+            <div class="omw-tool" ng-repeat="link in group.links track by link.id" ng-class="['tone-' + link.category.tone, {'is-soon': !link.linked}]">
+              <button type="button" class="omw-tool-open" ng-click="open(link)" title="{{link.linked ? link.url : 'Not linked yet: add its url in src/portal-links.js'}}">
+                <span class="omw-icon-tile" aria-hidden="true"><i class="bi" ng-class="link.icon"></i></span>
+                <span class="omw-tool-text">
+                  <strong>{{link.title}}<span class="omw-visually-hidden">{{link.linked ? ', opens in a new tab' : ', coming soon'}}</span></strong>
+                  <small>{{link.description}}</small>
+                </span>
+              </button>
+              <span class="omw-soon" ng-if="!link.linked" aria-hidden="true">Soon</span>
+              <button type="button" class="omw-star" ng-click="togglePin(link, $event)" ng-class="{'is-on': isPinned(link)}"
+                      aria-pressed="{{isPinned(link)}}" aria-label="Favorite {{link.title}}" title="{{isPinned(link) ? 'Remove from favorites' : 'Add to favorites'}}">
+                <i class="bi" ng-class="isPinned(link) ? 'bi-star-fill' : 'bi-star'" aria-hidden="true"></i>
+              </button>
+            </div>
           </div>
-          <h4>
-            <button type="button" class="omw-card-link" ng-click="open(link)"
-                    title="{{link.linked ? link.url : 'Not linked yet: add its url in src/portal-links.js'}}">
-              {{link.title}}<span class="omw-visually-hidden">{{link.linked ? ', opens in a new tab' : ', link coming soon'}}</span>
-            </button>
-            <small ng-if="link.subtitle">{{link.subtitle}}</small>
-          </h4>
-          <p>{{link.description}}</p>
-          <div class="omw-card-foot">
-            <span class="omw-tags"><span class="omw-tag" ng-repeat="tag in link.tags | limitTo:3">{{tag}}</span></span>
-            <span class="omw-card-host" ng-if="link.linked">{{link.host}} <i class="bi bi-arrow-up-right" aria-hidden="true"></i></span>
-            <span class="omw-soon" ng-if="!link.linked"><i class="bi bi-hourglass-split" aria-hidden="true"></i> Link coming soon</span>
-          </div>
-        </article>
+        </div>
+        <div class="omw-empty" ng-if="!groups.length">
+          <i class="bi bi-search" aria-hidden="true"></i>
+          <p>No tools match “{{tools.text}}”</p>
+        </div>
       </div>
     </div>
+  </dialog>
 
-    <div class="omw-empty-inline" ng-if="!groups.length">
-      <span class="omw-empty-stars" aria-hidden="true"><i class="bi bi-binoculars"></i></span>
-      <div><strong>No tools match “{{filter.text}}”</strong><p>Try another word, or <button type="button" class="omw-link-btn" ng-click="clearFilter()">show everything</button>.</p></div>
-    </div>
-  </section>
+  <!-- ===== Production pop-up (side drawer) ===== -->
+  <dialog class="omw-dialog omw-drawer" omw-dialog="pulse.open" aria-labelledby="pulse-title">
+    <div class="omw-dialog-body" ng-class="'is-' + (health.overall || healthState)">
+      <header class="omw-dialog-head">
+        <h2 id="pulse-title">Production</h2>
+        <span class="omw-pill omw-pill-status" ng-if="healthState === 'ready'"><span class="omw-dot" aria-hidden="true"></span>{{health.headline}}</span>
+        <button type="button" class="omw-icon-btn" ng-click="loadHealth(true)" ng-disabled="healthRefreshing || healthState !== 'ready'" aria-label="Check now" title="Check now">
+          <i class="bi bi-arrow-clockwise" ng-class="{'omw-spin': healthRefreshing}" aria-hidden="true"></i>
+        </button>
+        <button type="button" class="omw-icon-btn" ng-click="pulse.open = false" aria-label="Close" autofocus><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+      </header>
+      <p class="omw-dialog-sub" ng-if="healthState === 'ready'">Checked {{ago(health.checkedAt)}} · every {{health.intervalSeconds}} s</p>
 
-  <footer class="omw-footer">
-    <span class="omw-spectrum-bar" aria-hidden="true"></span>
-    <div class="omw-footer-row">
-      <span class="omw-footer-brand"><omw-orion-mark></omw-orion-mark> {{team.name}} · {{team.tagline}}</span>
-      <span>Press <kbd>{{shortcutKey}}</kbd> <kbd>K</kbd> to search anywhere</span>
-      <span>Comcast internal</span>
+      <div class="omw-dialog-scroll">
+        <div class="omw-empty omw-empty-setup" ng-if="healthState === 'empty' || healthState === 'error'">
+          <div class="omw-radar" aria-hidden="true"><i></i><i></i><i></i><span></span></div>
+          <p>{{healthState === 'empty' ? 'Connect your services' : 'Health is unavailable'}}</p>
+          <small ng-if="healthState === 'empty'">List each service’s health URL in <code>health-checks.json</code> on the server.</small>
+          <small ng-if="healthState === 'error'">{{healthError}}</small>
+        </div>
+
+        <div class="omw-pulse-group" ng-repeat="group in health.groups" ng-if="healthState === 'ready'">
+          <p class="omw-label">{{group.name}}</p>
+          <article class="omw-pulse-card" ng-repeat="service in group.services track by service.id"
+                   ng-class="['is-' + service.status, {'is-focused': pulse.focus === service.id}]">
+            <header>
+              <span class="omw-dot" aria-hidden="true"></span>
+              <h3>{{service.name}}</h3>
+              <span class="omw-pulse-state">{{service.statusLabel}}</span>
+            </header>
+            <omw-sparkline history="service.history" status="{{service.status}}"></omw-sparkline>
+            <dl class="omw-metrics">
+              <div><dt>Response</dt><dd>{{latency(service.latencyMs)}}</dd></div>
+              <div><dt>Uptime</dt><dd>{{service.availability === null ? '—' : service.availability + '%'}}</dd></div>
+              <div><dt>HTTP</dt><dd>{{service.httpStatus || '—'}}</dd></div>
+            </dl>
+            <footer>
+              <span class="omw-mono" title="{{service.environment}}">{{service.host}}</span>
+              <button type="button" class="omw-link" ng-if="service.dashboardUrl" ng-click="openDashboard(service)">Dashboard <i class="bi bi-arrow-up-right" aria-hidden="true"></i></button>
+            </footer>
+          </article>
+        </div>
+      </div>
+
+      <footer class="omw-dialog-foot">
+        <button type="button" class="omw-chip" ng-repeat="link in monitoringLinks track by link.id" ng-click="open(link)" ng-class="{'is-soon': !link.linked}">
+          <i class="bi" ng-class="link.icon" aria-hidden="true"></i>{{link.title}}
+        </button>
+      </footer>
     </div>
-  </footer>
+  </dialog>
+
+  <!-- ===== Updates pop-up ===== -->
+  <dialog class="omw-dialog omw-dialog-sm" omw-dialog="updates.open" aria-labelledby="updates-title">
+    <div class="omw-dialog-body">
+      <header class="omw-dialog-head">
+        <h2 id="updates-title">Updates</h2>
+        <button type="button" class="omw-icon-btn" ng-click="updates.open = false" aria-label="Close" autofocus><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+      </header>
+      <ol class="omw-updates">
+        <li ng-repeat="item in announcements" ng-class="'tone-' + item.tone">
+          <span class="omw-icon-tile" aria-hidden="true"><i class="bi" ng-class="item.icon"></i></span>
+          <div>
+            <time ng-if="item.date">{{item.date | date:'MMM d'}}</time>
+            <strong>{{item.title}}</strong>
+            <p ng-if="item.text">{{item.text}}</p>
+          </div>
+        </li>
+      </ol>
+    </div>
+  </dialog>
 </div>

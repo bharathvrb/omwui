@@ -62,10 +62,26 @@ angular.module('omwPortal', ['ngRoute'])
             return { light: 'bi-sun', dark: 'bi-moon-stars', system: 'bi-circle-half' }[$rootScope.themePreference] || 'bi-circle-half';
         };
 
+        // The toast is a popover so it shows above an open dialog (both live in the browser's top layer).
+        function toastElement() { return $window.document.querySelector('.omw-toast'); }
+        function setToastVisible(visible) {
+            var element = toastElement();
+            if (!element) return;
+            element.classList.toggle('is-visible', visible);
+            if (typeof element.showPopover !== 'function') return;
+            try {
+                if (element.matches(':popover-open')) element.hidePopover();
+                if (visible) element.showPopover();
+            } catch (error) { /* popover unsupported or detached: the class alone shows it */ }
+        }
         $rootScope.showToast = function(message) {
             $rootScope.toast = message;
             if (toastTimer) $timeout.cancel(toastTimer);
-            toastTimer = $timeout(function() { $rootScope.toast = null; }, 3200);
+            $timeout(function() { setToastVisible(true); }, 0, false);
+            toastTimer = $timeout(function() {
+                setToastVisible(false);
+                $rootScope.toast = null;
+            }, 2800);
         };
 
         // Search palette (Ctrl+K / Cmd+K, or "/" when not typing).

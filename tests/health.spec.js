@@ -28,13 +28,13 @@ describe('HealthService', function() {
         var summary = HealthService.summarise({ configured: true, services: [service('a', 'up'), service('b', 'degraded'), service('c', 'down', 'Apps')] });
         expect(summary.overall).toBe('down');
         expect(summary.healthy).toBe(2);
-        expect(summary.headline).toBe('1 service is down');
+        expect(summary.headline).toBe('1 down');
         expect(summary.groups.map(function(group) { return group.name; })).toEqual(['Core', 'Apps']);
         expect(summary.services[1].statusLabel).toBe('Slow');
     });
 
-    it('says all systems are operational only when every checked service is up', function() {
-        expect(HealthService.summarise({ configured: true, services: [service('a', 'up')] }).headline).toBe('All systems operational');
+    it('says all operational only when every checked service is up', function() {
+        expect(HealthService.summarise({ configured: true, services: [service('a', 'up')] }).headline).toBe('All operational');
         expect(HealthService.summarise({ configured: true, services: [service('a', 'up'), service('b', 'degraded')] }).overall).toBe('degraded');
         expect(HealthService.summarise({ configured: true, services: [service('a', 'unknown')] }).overall).toBe('unknown');
     });

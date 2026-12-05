@@ -94,12 +94,12 @@ describe('Sign-in and the portal shell', function() {
                 $location.url('/login?reason=session-expired');
                 var scope = $rootScope.$new();
                 $controller('LoginCtrl', { $scope: scope });
-                expect(scope.notice.text).toMatch(/session has ended/);
-                expect(scope.ui.showLocal).toBe(false, 'SSO is the main way in when it is set up');
+                expect(scope.notice.text).toBe('Session ended. Sign in again.');
+                expect(scope.ui.localOpen).toBe(false, 'SSO is the main way in when it is set up');
             });
         });
 
-        it('opens the team account form straight away when SSO is not set up', function() {
+        it('opens the team account pop-up straight away when SSO is not set up', function() {
             window.__ssoAuth = { enabled: false, authenticated: false };
             window.__localAuth = { enabled: true, authenticated: false };
             module('omwPortal');
@@ -107,7 +107,7 @@ describe('Sign-in and the portal shell', function() {
                 var scope = $rootScope.$new();
                 $controller('LoginCtrl', { $scope: scope });
                 expect(scope.ssoConfigured).toBe(false);
-                expect(scope.ui.showLocal).toBe(true);
+                expect(scope.ui.localOpen).toBe(true);
             });
         });
 
@@ -141,7 +141,7 @@ describe('Sign-in and the portal shell', function() {
                 scope.credentials = { username: 'team', password: 'wrong' };
                 scope.signInLocal();
                 $httpBackend.flush();
-                expect(scope.localError).toBe('That username and password do not match.');
+                expect(scope.localError).toBe('Username or password is incorrect.');
                 expect(scope.localSigningIn).toBe(false);
             });
         });

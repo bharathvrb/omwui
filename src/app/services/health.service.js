@@ -30,11 +30,11 @@ angular.module('omwPortal')
                 healthy: counts.up + counts.degraded,
                 overall: overall,
                 headline: {
-                    none: 'No services are being checked yet',
-                    up: 'All systems operational',
-                    degraded: 'Operational, some services are slow',
-                    down: counts.down + (counts.down === 1 ? ' service is down' : ' services are down'),
-                    unknown: 'Waiting for the first check'
+                    none: 'Not connected',
+                    up: 'All operational',
+                    degraded: 'Some services slow',
+                    down: counts.down + ' down',
+                    unknown: 'Waiting for first check'
                 }[overall]
             };
         }

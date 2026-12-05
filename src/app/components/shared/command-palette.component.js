@@ -8,7 +8,6 @@ angular.module('omwPortal')
         controller: ['$rootScope', '$scope', '$document', '$location', '$timeout', 'PortalService',
             function($rootScope, $scope, $document, $location, $timeout, PortalService) {
                 var ctrl = this;
-                var returnFocus = null;
                 ctrl.query = '';
                 ctrl.active = 0;
                 ctrl.sections = [];
@@ -19,11 +18,11 @@ angular.module('omwPortal')
                 }
 
                 var ACTIONS = [
-                    { id: 'act-pulse', label: 'Go to production pulse', icon: 'bi-activity', keywords: 'health status monitoring pulse services',
-                        run: function() { $rootScope.$broadcast('omw:scroll-to', 'pulse'); } },
-                    { id: 'act-launchpad', label: 'Browse all tools', icon: 'bi-grid-3x3-gap', keywords: 'launchpad apps tools links all',
-                        run: function() { $rootScope.$broadcast('omw:scroll-to', 'launchpad'); } },
-                    { id: 'act-theme', label: 'Switch theme (light, dark, system)', icon: 'bi-circle-half', keywords: 'theme dark light mode appearance',
+                    { id: 'act-pulse', label: 'Production health', icon: 'bi-activity', keywords: 'health status monitoring pulse services production',
+                        run: function() { $rootScope.$broadcast('omw:open', 'pulse'); } },
+                    { id: 'act-tools', label: 'All tools', icon: 'bi-grid-3x3-gap', keywords: 'launchpad apps tools links all browse',
+                        run: function() { $rootScope.$broadcast('omw:open', 'tools'); } },
+                    { id: 'act-theme', label: 'Switch theme', icon: 'bi-circle-half', keywords: 'theme dark light mode appearance',
                         run: function() { $rootScope.cycleTheme(); $rootScope.showToast('Theme: ' + $rootScope.themePreference); } },
                     { id: 'act-signout', label: 'Sign out', icon: 'bi-box-arrow-right', keywords: 'logout sign out exit',
                         run: function() { $rootScope.logout(); } }
@@ -36,14 +35,14 @@ angular.module('omwPortal')
                         var pinned = PortalService.pinned();
                         var recent = PortalService.recent().filter(function(link) { return pinned.indexOf(link) === -1; }).slice(0, 5);
                         if (pinned.length) sections.push({ title: 'Pinned', items: pinned.map(linkItem) });
-                        if (recent.length) sections.push({ title: 'Recently opened', items: recent.map(linkItem) });
+                        if (recent.length) sections.push({ title: 'Recent', items: recent.map(linkItem) });
                         if (!pinned.length && !recent.length) {
                             sections.push({ title: 'Suggested', items: PortalService.quickLinks().map(linkItem) });
                         }
                         sections.push({ title: 'Actions', items: ACTIONS });
                     } else {
                         var links = PortalService.search(query, 10);
-                        if (links.length) sections.push({ title: 'Tools & pages', items: links.map(linkItem) });
+                        if (links.length) sections.push({ title: 'Tools', items: links.map(linkItem) });
                         var actions = ACTIONS.filter(function(action) {
                             return query.split(/\s+/).every(function(word) {
                                 return (action.label + ' ' + action.keywords).toLowerCase().indexOf(word) !== -1;
@@ -83,14 +82,14 @@ angular.module('omwPortal')
                     if (!item) return;
                     if (item.kind === 'action') {
                         $rootScope.closePalette();
-                        if ($location.path() !== '/home' && /^act-(pulse|launchpad)$/.test(item.id)) $location.path('/home');
+                        if ($location.path() !== '/home' && /^act-(pulse|tools)$/.test(item.id)) $location.path('/home');
                         $timeout(item.run, 0);
                         return;
                     }
                     if (PortalService.open(item.link)) {
                         $rootScope.closePalette();
                     } else {
-                        $rootScope.showToast(item.link.title + ': link coming soon');
+                        $rootScope.showToast(item.link.title + ' is coming soon');
                     }
                 };
 
@@ -110,23 +109,13 @@ angular.module('omwPortal')
                     } else if (event.key === 'Enter') {
                         event.preventDefault();
                         ctrl.choose(itemAt(ctrl.active));
-                    } else if (event.key === 'Escape') {
-                        event.preventDefault();
-                        $rootScope.closePalette();
-                    } else if (event.key === 'Tab') {
-                        // Keep the keyboard inside the dialog while it is open.
-                        event.preventDefault();
                     }
                 };
 
-                $scope.$watch(function() { return $rootScope.paletteOpen; }, function(open, was) {
+                $scope.$watch(function() { return $rootScope.paletteOpen; }, function(open) {
                     if (open) {
-                        returnFocus = $document[0].activeElement;
                         ctrl.query = '';
                         build();
-                    } else if (was && returnFocus && returnFocus.focus) {
-                        returnFocus.focus();
-                        returnFocus = null;
                     }
                 });
             }]

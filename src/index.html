@@ -4,95 +4,71 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <meta name="description" content="Orion Middleware team portal: team applications, wiki and production health in one place.">
-  <title>Orion Middleware | Integration Hub</title>
+  <meta name="description" content="Orion Middleware team portal.">
+  <title>Orion Middleware</title>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="stylesheet" href="vendor/bootstrap-icons/bootstrap-icons.css">
+  <link rel="stylesheet" href="assets/css/theme.css">
   <link rel="stylesheet" href="assets/css/app.css">
   <script src="config.js"></script>
   <script src="portal-links.js"></script>
   <script src="theme.js"></script>
 </head>
-<body ng-class="{'omw-signed-in': !isLoginRoute, 'omw-palette-open': paletteOpen}">
+<body>
   <a class="omw-skip" href="#main-content" ng-click="skipToContent($event)">Skip to content</a>
   <div class="omw-progress" ng-class="{'is-active': pendingRequests > 0}" aria-hidden="true"></div>
-
-  <noscript><p class="omw-noscript">The Orion Middleware portal needs JavaScript. Turn it on and reload the page.</p></noscript>
-  <div class="omw-boot" ng-if="!appReady" aria-live="polite">
-    <span class="omw-boot-mark" aria-hidden="true"><i></i><i></i><i></i></span>
-    <span>Loading the Orion Middleware portal…</span>
-  </div>
+  <noscript><p class="omw-noscript">The Orion Middleware portal needs JavaScript.</p></noscript>
+  <div class="omw-boot" ng-if="!appReady"><span class="omw-boot-stripe" aria-hidden="true"></span><span class="omw-visually-hidden">Loading</span></div>
 
   <header class="omw-topbar" ng-if="!isLoginRoute" ng-cloak>
-    <div class="omw-topbar-inner">
-      <a class="omw-topbar-brand" href="#!/home" aria-label="Orion Middleware home">
-        <omw-brand-logo class="omw-topbar-logo"></omw-brand-logo>
-        <span class="omw-topbar-divider" aria-hidden="true"></span>
-        <omw-orion-mark class="omw-topbar-mark"></omw-orion-mark>
-        <span class="omw-topbar-title">
-          <strong>{{team.name}}</strong>
-          <small>{{team.tagline}}</small>
-        </span>
-      </a>
+    <a class="omw-topbar-brand" href="#!/home" aria-label="{{team.name}} home">
+      <omw-brand-logo class="omw-topbar-logo"></omw-brand-logo>
+      <span class="omw-topbar-divider" aria-hidden="true"></span>
+      <omw-orion-mark class="omw-mark-tile omw-mark-sm"></omw-orion-mark>
+      <strong class="omw-topbar-title">{{team.name}}</strong>
+    </a>
 
-      <button type="button" class="omw-search-trigger" ng-click="openPalette()" aria-haspopup="dialog" aria-label="Search the portal">
-        <i class="bi bi-search" aria-hidden="true"></i>
-        <span>Search apps, wiki, dashboards…</span>
-        <kbd>{{shortcutKey}}</kbd><kbd>K</kbd>
+    <button type="button" class="omw-search-pill" ng-click="openPalette()" aria-haspopup="dialog">
+      <i class="bi bi-search" aria-hidden="true"></i>
+      <span>Search</span>
+      <kbd aria-hidden="true">{{shortcutKey}} K</kbd>
+    </button>
+
+    <div class="omw-menu" omw-menu>
+      <button type="button" class="omw-avatar-btn" omw-menu-toggle aria-label="Account menu">
+        <span class="omw-avatar" aria-hidden="true">{{currentUser.initials}}</span>
       </button>
-
-      <div class="omw-topbar-actions">
-        <button type="button" class="omw-icon-btn omw-search-mobile" ng-click="openPalette()" aria-label="Search the portal">
-          <i class="bi bi-search" aria-hidden="true"></i>
+      <div class="omw-menu-panel" role="menu" aria-label="Account">
+        <div class="omw-menu-identity">
+          <span class="omw-avatar omw-avatar-lg" aria-hidden="true">{{currentUser.initials}}</span>
+          <div><strong>{{currentUser.name}}</strong><small>{{currentUser.email}}</small></div>
+        </div>
+        <div class="omw-segmented" role="group" aria-label="Theme">
+          <button type="button" role="menuitemradio" ng-repeat="option in themeOptions" ng-click="setTheme(option.value)"
+                  ng-class="{'is-active': themePreference === option.value}" ng-attr-aria-checked="{{themePreference === option.value}}"
+                  aria-label="{{option.label}} theme" title="{{option.label}}">
+            <i class="bi" ng-class="option.icon" aria-hidden="true"></i>
+          </button>
+        </div>
+        <a role="menuitem" ng-if="supportUrl" ng-href="{{supportUrl}}" target="_blank" rel="noopener noreferrer">
+          <i class="bi bi-life-preserver" aria-hidden="true"></i><span>Help</span>
+        </a>
+        <button type="button" role="menuitem" ng-click="logout()" ng-disabled="signingOut">
+          <i class="bi bi-box-arrow-right" aria-hidden="true"></i><span>Sign out</span>
         </button>
-        <div class="omw-menu" omw-menu>
-          <button type="button" class="omw-icon-btn" omw-menu-toggle aria-label="Theme: {{themePreference}}" title="Theme">
-            <i class="bi" ng-class="themeIcon()" aria-hidden="true"></i>
-          </button>
-          <div class="omw-menu-panel" role="menu" aria-label="Theme">
-            <button type="button" role="menuitemradio" ng-repeat="option in themeOptions" ng-click="setTheme(option.value)"
-                    ng-attr-aria-checked="{{themePreference === option.value}}" ng-class="{'is-selected': themePreference === option.value}">
-              <i class="bi" ng-class="option.icon" aria-hidden="true"></i><span>{{option.label}}</span>
-              <i class="bi bi-check2 omw-menu-check" aria-hidden="true"></i>
-            </button>
-          </div>
-        </div>
-        <div class="omw-menu" omw-menu>
-          <button type="button" class="omw-user-chip" omw-menu-toggle aria-label="Account menu for {{currentUser.name}}">
-            <span class="omw-avatar" aria-hidden="true">{{currentUser.initials}}</span>
-            <span class="omw-user-name">{{currentUser.firstName}}</span>
-            <i class="bi bi-chevron-down" aria-hidden="true"></i>
-          </button>
-          <div class="omw-menu-panel omw-menu-account" role="menu" aria-label="Account">
-            <div class="omw-menu-identity">
-              <span class="omw-avatar omw-avatar-lg" aria-hidden="true">{{currentUser.initials}}</span>
-              <div><strong>{{currentUser.name}}</strong><small>{{currentUser.email}}</small></div>
-            </div>
-            <div class="omw-menu-meta">
-              <i class="bi" ng-class="currentUser.authType === 'sso' ? 'bi-shield-lock' : 'bi-person-badge'" aria-hidden="true"></i>
-              {{currentUser.authType === 'sso' ? 'Signed in with Comcast SSO' : 'Signed in with a team account'}}
-            </div>
-            <a role="menuitem" ng-if="supportUrl" ng-href="{{supportUrl}}" target="_blank" rel="noopener noreferrer">
-              <i class="bi bi-life-preserver" aria-hidden="true"></i><span>Get help</span>
-            </a>
-            <button type="button" role="menuitem" ng-click="logout()" ng-disabled="signingOut">
-              <i class="bi bi-box-arrow-right" aria-hidden="true"></i><span>{{signingOut ? 'Signing out…' : 'Sign out'}}</span>
-            </button>
-          </div>
-        </div>
       </div>
     </div>
   </header>
 
   <div class="omw-shell-error" role="alert" ng-if="shellError" ng-cloak>
     <i class="bi bi-exclamation-octagon" aria-hidden="true"></i><span>{{shellError}}</span>
-    <button type="button" class="omw-icon-btn" ng-click="shellError = null" aria-label="Dismiss"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+    <button type="button" class="omw-icon-btn" ng-click="$root.shellError = null" aria-label="Dismiss"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
   </div>
 
   <main id="main-content" tabindex="-1" ng-view ng-cloak></main>
 
-  <omw-command-palette ng-if="!isLoginRoute"></omw-command-palette>
-  <div class="omw-toast" role="status" aria-live="polite" ng-class="{'is-visible': toast}" ng-cloak>{{toast}}</div>
+  <omw-command-palette></omw-command-palette>
+  <div class="omw-toast" popover="manual" role="status" aria-live="polite" ng-cloak>{{toast}}</div>
 
   <script src="vendor/angular/angular.min.js"></script>
   <script src="vendor/angular-route/angular-route.min.js"></script>

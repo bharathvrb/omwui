@@ -28,43 +28,71 @@ describe('HomeCtrl', function() {
         expect(scope.clocks[0].time).toBeTruthy();
     });
 
-    it('groups the launchpad by area, featured cards first, and filters by area and text', function() {
+    it('lists the tools of every area in the pop-up, featured first, and filters by area and text', function() {
         $httpBackend.whenGET('/api/health').respond({ configured: false, services: [] });
+        scope.openTools('monitoring');
         scope.$digest();
+        expect(scope.tools.open).toBe(true);
+        expect(scope.groups.length).toBe(1);
+        expect(scope.activeCategory().id).toBe('monitoring');
+        scope.setCategory('all');
+        scope.$digest();
+        expect(scope.activeCategory()).toBe(null);
         expect(scope.groups.length).toBe(scope.categories.length);
         scope.groups.forEach(function(group) {
             var firstPlain = group.links.findIndex(function(link) { return !link.featured; });
             var lastFeatured = group.links.map(function(link) { return link.featured; }).lastIndexOf(true);
             if (firstPlain !== -1 && lastFeatured !== -1) expect(lastFeatured).toBeLessThan(firstPlain);
         });
-        scope.setCategory('monitoring');
-        scope.$digest();
-        expect(scope.groups.length).toBe(1);
-        expect(scope.groups[0].category.id).toBe('monitoring');
-        scope.setCategory('all');
-        scope.filter.text = 'runbooks';
+        scope.tools.text = 'runbooks';
         scope.$digest();
         expect(scope.matchCount).toBeGreaterThan(0);
         expect(scope.groups[0].links[0].id).toBe('runbooks');
-        scope.filter.text = 'zzzz-nothing';
+        scope.tools.text = 'zzzz-nothing';
         scope.$digest();
         expect(scope.groups.length).toBe(0);
-        scope.clearFilter();
+        scope.openTools();
         scope.$digest();
+        expect(scope.tools.text).toBe('');
         expect(scope.groups.length).toBe(scope.categories.length);
     });
 
-    it('pins a tool into the shortcuts and says so', function() {
+    it('suggests quick links until something is a favorite, then shows the favorites', function() {
+        expect(scope.suggested).toBe(true);
+        expect(scope.dock.map(function(link) { return link.id; })).toEqual(window.OMW_PORTAL.quickLinks);
         var link = scope.links[0];
         scope.togglePin(link);
-        expect(scope.pinned).toEqual([link]);
-        expect(scope.$root.showToast).toHaveBeenCalledWith(link.title + ' pinned to your shortcuts');
+        expect(scope.suggested).toBe(false);
+        expect(scope.dock).toEqual([link]);
+        expect(scope.$root.showToast).toHaveBeenCalledWith('Added to favorites');
+        scope.togglePin(link);
+        expect(scope.$root.showToast).toHaveBeenCalledWith('Removed from favorites');
+        expect(scope.suggested).toBe(true);
     });
 
-    it('says "coming soon" for a card that has no address yet', function() {
+    it('says "coming soon" for a tool that has no address yet', function() {
         var unlinked = scope.links.filter(function(link) { return !link.linked; })[0];
         scope.open(unlinked);
-        expect(scope.$root.showToast).toHaveBeenCalledWith(unlinked.title + ': link coming soon');
+        expect(scope.$root.showToast).toHaveBeenCalledWith(unlinked.title + ' is coming soon');
+    });
+
+    it('draws one donut segment per status, in proportion', function() {
+        var service = function(id, status) { return { id: id, name: id, group: 'Core', status: status, history: [] }; };
+        $httpBackend.expectGET('/api/health').respond({ configured: true, checkedAt: Date.now(),
+            services: [service('a', 'up'), service('b', 'up'), service('c', 'up'), service('d', 'down')] });
+        $httpBackend.flush();
+        expect(scope.donut.map(function(seg) { return seg.status; })).toEqual(['up', 'down']);
+        expect(scope.donut[0].length).toBeCloseTo(75 - 1.6, 5);
+        expect(scope.donut[1].offset).toBe(-75);
+        expect(scope.health.headline).toBe('1 down');
+    });
+
+    it('opens production details on a service from the search palette', function() {
+        scope.$root.$broadcast('omw:open', 'pulse');
+        expect(scope.pulse.open).toBe(true);
+        expect(scope.pulse.focus).toBe(null);
+        scope.openPulse({ id: 'q' });
+        expect(scope.pulse.focus).toBe('q');
     });
 
     it('loads production health, shows an empty state when nothing is configured, and refreshes on a timer', function() {
@@ -76,7 +104,7 @@ describe('HomeCtrl', function() {
         $interval.flush(window.APP_CONFIG.healthRefreshSeconds * 1000);
         $httpBackend.flush();
         expect(scope.healthState).toBe('ready');
-        expect(scope.health.headline).toBe('All systems operational');
+        expect(scope.health.headline).toBe('All operational');
     });
 
     it('keeps the last good result when a later check fails', function() {

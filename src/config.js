@@ -16,11 +16,11 @@ window.APP_CONFIG = Object.assign({
     },
     // Optional HTTPS help link shown in the account menu and on the sign-in page.
     supportUrl: '',
-    // Clocks in the home page header, for a team spread over time zones. IANA zone names.
+    // Team clocks on the home page: a short label, the full name (shown on hover) and an IANA zone.
     clocks: [
-        { label: 'Eastern', zone: 'America/New_York' },
-        { label: 'Mountain', zone: 'America/Denver' },
-        { label: 'India', zone: 'Asia/Kolkata' }
+        { label: 'ET', name: 'US Eastern', zone: 'America/New_York' },
+        { label: 'MT', name: 'US Mountain', zone: 'America/Denver' },
+        { label: 'IST', name: 'India', zone: 'Asia/Kolkata' }
     ],
     // How often the home page asks the server for production health while it is open.
     healthRefreshSeconds: 60
