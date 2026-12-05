@@ -1,10 +1,11 @@
 # Orion Middleware portal (OMW Integration Hub)
 
 The team's front door: **sign in once with Comcast SSO**, then launch every Orion Middleware application, find the wiki and
-runbooks, and see **live production health**, all from one page.
+runbooks, see **live production health** (services, MongoDB and Redis) and the team's **GitHub** pull requests and builds,
+all from one page.
 
 > **In one sentence:** a sign-in page and a home page that brings together the team's tools (Quote Management / IndirectUI
-> first), knowledge, on-call help and production health that the portal's own server measures.
+> first), knowledge, on-call help, production health and GitHub, all read by the portal's own server.
 
 ![Sign-in page](docs/screenshots/login-light.webp)
 ![Home page](docs/screenshots/home-light.webp)
@@ -14,14 +15,16 @@ runbooks, and see **live production health**, all from one page.
 <details>
 <summary>More screenshots: pop-ups, dark theme, phone</summary>
 
+![GitHub pop-up: pull requests](docs/screenshots/popup-github.webp)
+![GitHub pop-up: repositories and builds](docs/screenshots/popup-github-repos.webp)
+![Production pop-up with MongoDB and Redis](docs/screenshots/popup-production.webp)
 ![Tools pop-up](docs/screenshots/popup-tools.webp)
-![Production pop-up](docs/screenshots/popup-production.webp)
 ![Search](docs/screenshots/popup-search.webp)
 ![Home, dark theme](docs/screenshots/home-dark.webp)
 ![Sign-in, dark theme](docs/screenshots/login-dark.webp)
 ![Home on a phone](docs/screenshots/home-mobile.webp)
 
-The service names in the production screenshots are test services running on the developer's machine.
+The services, databases and repositories in these screenshots are test stand-ins running on the developer's machine.
 </details>
 
 ---
@@ -34,7 +37,8 @@ The service names in the production screenshots are test services running on the
 | Open a tool fast | **Favorites**: star any tool and it joins the row at the top. Until then it shows the suggested quick links. |
 | Find anything | **Search**: press **Ctrl K** (⌘ K on a Mac) or **/** anywhere. It matches titles, tags, descriptions and initials ("pd" finds Production dashboards); arrow keys and Enter open it. |
 | Browse everything | **Area tiles** (Applications, Production monitoring, Wiki & knowledge, Engineering, Team & support). A tile opens a pop-up with that area's tools, area tabs and a filter box. |
-| Know if production is healthy | **Production card**: a ring of service status and the first five services. **Details** opens a side panel with response time, uptime and a sparkline for each service, checked by the portal's server. |
+| Know if production is healthy | **Production card**: a ring of status and the five services that most need a look. **Details** opens a side panel with response time, availability and a sparkline for each service, checked by the portal's server. **MongoDB** and **Redis** sit alongside, with their role, replica set, connections, memory and hit rate. |
+| Follow the code | **GitHub tile**: open pull requests and the worst build state. It opens a pop-up with every open pull request (review requested, drafts) and each repository's latest build, open pull requests and last push. |
 | Get help | **Help**: on-call schedule, team channel, runbooks and access requests. The **New** pill opens team updates. |
 | Work across time zones | Clocks for the team's locations, lit green during office hours. |
 | Work comfortably | The home page fits on one screen; longer content opens in pop-ups. Light, dark or system theme; works on phones; keyboard and screen-reader friendly; respects reduced motion. |
@@ -44,19 +48,21 @@ The service names in the production screenshots are test services running on the
 ```mermaid
 flowchart LR
     U([Team member]) -->|HTTPS| B[Browser<br/>AngularJS single-page app]
-    B -->|"/auth/*, /api/health + session cookie"| S[Node server :8081<br/>sign-in, health checks, static files]
+    B -->|"/auth/*, /api/health, /api/github<br/>+ session cookie"| S[Node server :8081<br/>sign-in, health, GitHub, static files]
     S -->|"authorization code flow"| E[(Microsoft Entra ID<br/>Comcast SSO)]
     S -->|"GET health URL<br/>(on demand, cached)"| H[(Team services<br/>health endpoints)]
+    S -->|"ping, hello / PING, INFO<br/>read-only monitoring user"| D[(MongoDB, Redis)]
+    S -->|"REST API, read-only token<br/>ETags, cached 5 min"| G[(GitHub)]
     B -.->|"links open in a new tab"| T[(Team tools:<br/>Quote Management, wiki,<br/>dashboards, pipelines…)]
 ```
 
 * **Browser:** the screens. It only talks to its own server; tool links open in a new tab.
-* **Node server** (`server.js`): signs people in, checks the health of the services you list, and serves the app. No backend credential ever reaches the browser.
+* **Node server** (`server.js`): signs people in, checks the services and data stores you list, reads GitHub, and serves the app. No token, password or connection string ever reaches the browser (see *Integrations*).
 * It is built the same way as the **Quote Management UI** ([IndirectUI](https://github.com/bharathvrb/indirectui)): the same stack, the same sign-in code (`local-auth.js`, `sso-auth.js`), the same `server.properties` and Cloud Foundry conventions, so one person can look after both.
 
 ## Run it
 
-Node.js 20 or newer.
+Node.js 20.19 or newer.
 
 ```bash
 npm ci
@@ -73,7 +79,7 @@ npm start
 | `npm start` | Build, load `server.properties`, serve on http://127.0.0.1:8081/ |
 | `npm run dev` | Rebuild on every change under `src/` (run alongside `npm start`, then refresh) |
 | `npm test` | Browser specs (Karma + Jasmine, headless Chrome). Set `CHROME_BIN` if Chrome is not found; in a container running as root add `KARMA_BROWSER=ChromeHeadlessNoSandbox` |
-| `npm run test:server` | Server specs: health checks, sign-in, routing, settings (Node's test runner, no network) |
+| `npm run test:server` | Server specs: health checks, MongoDB and Redis checks, GitHub, sign-in, routing, settings (Node's test runner, no network) |
 
 ## Change the links: `src/portal-links.js`
 
@@ -88,7 +94,7 @@ a one-line `description`, a [Bootstrap Icons](https://icons.getbootstrap.com) cl
 
 ## Production health: `health-checks.json`
 
-The server checks each listed service's health URL and the home page shows the result. Start from
+The server checks each listed service's health URL, MongoDB and Redis, and the home page shows the result. Start from
 `health-checks.example.json`:
 
 ```json
@@ -112,6 +118,8 @@ The server checks each listed service's health URL and the home page shows the r
 | `environment` | Shown when you hover the host (default *Production*) |
 | `url` | Health endpoint, `https://` (plain `http://` only with `OMW_HEALTH_ALLOW_HTTP=true`). It stays on the server: the browser sees only its host |
 | `dashboardUrl` | Optional `https://` link shown on the card |
+| `type` | `http` (the default), `mongodb` or `redis` (see *Integrations*) |
+| `connection` | For `mongodb` and `redis`: the **name** of the environment variable that holds the connection string, e.g. `ORION_MONGODB_URI`. The string itself never goes in the file |
 
 How a status is decided: HTTP 2xx/3xx is **Operational**; a JSON body with `"status": "DOWN"` (Spring Boot style) or any
 other answer is **Down**; no answer within `OMW_HEALTH_TIMEOUT_MS` (5 s) is **Down**; a healthy answer slower than
@@ -120,6 +128,112 @@ other answer is **Down**; no answer within `OMW_HEALTH_TIMEOUT_MS` (5 s) is **Do
 Checks run **only while someone is looking**: when a signed-in person asks and the last result is older than
 `OMW_HEALTH_INTERVAL_SECONDS` (60). The page asks again every `healthRefreshSeconds` while it is open and visible,
 and **Check now** forces a check at most every 10 seconds. With an empty list the card says *Not connected* and its pop-up explains how to set it up.
+
+## Integrations: GitHub, MongoDB, Redis
+
+### Do we need a backend, or can the page connect directly?
+
+**Use a backend. The portal already has one:** its own Node server (`server.js`) is the *backend for the frontend*.
+The browser asks only that server (`/api/health`, `/api/github`); the server talks to GitHub, MongoDB and Redis and sends
+back a small, read-only summary. No new service is needed.
+
+Connecting straight from the browser does not work, and would not be safe if it did:
+
+| Reason | Detail |
+| --- | --- |
+| Browsers cannot speak the protocols | MongoDB and Redis use their own TCP protocols. A web page can only make HTTP(S) and WebSocket requests, so there is no way to open those connections from the page. |
+| Credentials would leak | Whatever the page uses is readable by everyone who opens it (dev tools, the JavaScript bundle). A GitHub token or a database password in the browser is a published password. |
+| The data stores are private | Production databases sit on private networks or behind IP access lists that allow known servers, not every laptop. |
+| Control lives on the server | One monitoring user with the least rights, timeouts, caching, rate limits and an audit trail: one place to manage, instead of every browser hitting production. |
+
+GitHub does have an HTTPS API, but the same rules apply: its token stays on the server, which also caches the answers
+(five minutes, refreshed with ETags) so twenty people looking at the portal cost GitHub the same as one.
+
+**When would a separate backend service make sense?** When the portal needs to *change* things (write to a database,
+retry a quote, merge a pull request), run heavy queries, or share the data with other applications. Then build a proper
+API service (for example a Spring Boot service like the team's others) with its own authorisation, and let this server
+call it the same way it calls GitHub today. Summaries and health need nothing more than what is here.
+
+### What the browser sees
+
+Status, response time, availability, a few facts (role, replica set, connections, memory, hit rate, build state,
+pull request titles) and links to open in GitHub. Never a token, password, connection string or driver error. Both
+routes need a signed-in person and answer `GET` only.
+
+### GitHub
+
+1. **Give the portal its own read-only identity.**
+   * *Preferred:* a **GitHub App** owned by the organisation, installed on the team's repositories, with the repository
+     permissions **Metadata**, **Pull requests** and **Actions** set to *Read-only*. Not tied to a person, its tokens
+     last one hour, and its rate limit is its own. Set `GITHUB_APP_ID`, `GITHUB_APP_INSTALLATION_ID` and
+     `GITHUB_APP_PRIVATE_KEY` (the PEM file's text; `\n` for line breaks works).
+   * *Simpler:* a **fine-grained personal access token** limited to those repositories and the same three read-only
+     permissions, as `GITHUB_TOKEN`. Give it an expiry and an owner who renews it.
+2. **Choose the repositories:** `GITHUB_REPOS=orion-mw/quote-data-api,orion-mw/indirect-ui` (up to 20), or
+   `GITHUB_ORG=orion-mw` for the organisation's 12 most recently pushed repositories.
+3. **GitHub Enterprise Server:** `GITHUB_API_URL=https://<host>/api/v3`. The pop-up is then called *GitHub Enterprise*.
+
+```bash
+cf set-env omw-portal GITHUB_ORG 'orion-mw'
+```
+
+```bash
+cf set-env omw-portal GITHUB_TOKEN '<fine-grained read-only token>'
+```
+
+The card refreshes every `OMW_GITHUB_REFRESH_SECONDS` (300) while someone is looking; **Refresh** forces it at most
+every 30 seconds. If GitHub's rate limit is reached the last summary stays on screen and the server waits for the reset.
+A repository the token cannot see shows *Not found, or the token cannot see it* instead of breaking the rest.
+
+### MongoDB
+
+1. **Create a monitoring user** that can only run the checks. In `mongosh`, on the `admin` database:
+
+   ```js
+   db.createUser({ user: "omw-portal", pwd: passwordPrompt(), roles: [{ role: "clusterMonitor", db: "admin" }] })
+   ```
+
+   `clusterMonitor` is read-only and lets the portal show connections and uptime. Any user that can sign in is
+   enough for the status alone (`ping`, `hello`, `buildInfo`). On Atlas, use a database user with the
+   *clusterMonitor* built-in role, and add the app's outbound addresses to the project's IP access list.
+2. **Put the connection string in an environment variable** and name it in `health-checks.json`
+   (`"type": "mongodb", "connection": "ORION_MONGODB_URI"`). Use TLS: `mongodb+srv://…` or `?tls=true`.
+
+```bash
+cf set-env omw-portal ORION_MONGODB_URI 'mongodb+srv://omw-portal:<password>@<cluster-host>/admin'
+```
+
+Each check opens one connection (pool size 1), runs `ping`, `hello`, `buildInfo` and `serverStatus`, and closes it.
+A replica set without a primary shows as *Needs a look* with *No primary*.
+
+### Redis
+
+1. **Create an ACL user** that can do nothing but answer the checks:
+
+   ```
+   ACL SETUSER omw-portal on ">your-password" -@all +ping +info
+   ```
+
+   (Managed Redis, such as ElastiCache or Azure Cache for Redis, has the same ACLs or an access-key equivalent.)
+   Leave the database number off the URL: the check needs no `SELECT`.
+2. **Put the URL in an environment variable** and name it in `health-checks.json`
+   (`"type": "redis", "connection": "ORION_REDIS_URL"`). Use TLS: `rediss://`.
+
+```bash
+cf set-env omw-portal ORION_REDIS_URL 'rediss://omw-portal:<password>@<redis-host>:6380'
+```
+
+Each check signs in, sends `PING` and `INFO`, and disconnects. Memory at 90 % of `maxmemory` or more, or a replica
+that lost its primary, shows as *Needs a look*.
+
+### Network
+
+The **server** must be able to reach GitHub (or your GitHub Enterprise host) and the data stores; the browsers never
+need to. On Cloud Foundry that means an **application security group** allowing the app's space to reach the database
+and cache ports, and an access list on the data store side allowing the platform's outbound addresses. A data store
+whose variable is missing shows as *Not connected* with the variable to set, and the rest of the portal keeps working.
+
+After `cf set-env`, run `cf restage omw-portal`.
 
 ## Settings
 
@@ -140,6 +254,11 @@ and **Check now** forces a check at most every 10 seconds. With an empty list th
 | `OMW_TRUST_PROXY` | `true` behind the Cloud Foundry router, so failed sign-ins are counted per real client |
 | `OMW_HEALTH_CHECKS_FILE` | Path of the health list, default `health-checks.json` next to `server.js` |
 | `OMW_HEALTH_INTERVAL_SECONDS`, `OMW_HEALTH_TIMEOUT_MS`, `OMW_HEALTH_SLOW_MS`, `OMW_HEALTH_ALLOW_HTTP` | Health check tuning (see above) |
+| The variables named in `health-checks.json` (e.g. `ORION_MONGODB_URI`, `ORION_REDIS_URL`) | MongoDB and Redis connection strings for the monitoring users. Secrets: `cf set-env` |
+| `GITHUB_REPOS` or `GITHUB_ORG` | Which repositories the GitHub card shows |
+| `GITHUB_TOKEN`, or `GITHUB_APP_ID` + `GITHUB_APP_INSTALLATION_ID` + `GITHUB_APP_PRIVATE_KEY` | How the server signs in to GitHub, read-only. Secrets: `cf set-env` |
+| `GITHUB_API_URL` | `https://api.github.com` (default) or `https://<host>/api/v3` for GitHub Enterprise Server |
+| `OMW_GITHUB_REFRESH_SECONDS` | How old the GitHub summary may get, default 300 (60 to 3600) |
 | `OMW_CSP` | Override the Content-Security-Policy (`off` removes it; not recommended) |
 
 ### Browser: `src/config.js`
@@ -204,6 +323,8 @@ cf push --no-start
 cf set-env omw-portal AZURE_CLIENT_SECRET '<client secret from the Entra app registration>'
 ```
 
+Set the GitHub and data store secrets the same way (see *Integrations*).
+
 ```bash
 cf start omw-portal
 ```
@@ -220,6 +341,8 @@ server.js               HTTP server: security headers, /health, stages below, st
 local-auth.js           team account sign-in (from IndirectUI)
 sso-auth.js             Entra ID sign-in (from IndirectUI; return URLs point at portal pages)
 health-checks.js        production health: validates health-checks.json, checks on demand, keeps 30 results
+data-store-probes.js    read-only MongoDB and Redis checks (one connection per check, closed after)
+github.js               /api/github: pull requests, builds and pushes, read with a server-held token
 static-files.js         serves dist/ (from IndirectUI; portal routes)
 health-checks.json      services to check (empty: fill in from health-checks.example.json)
 server.properties       local settings (placeholders only in git)
@@ -233,8 +356,8 @@ src/
   assets/css/app.css    components, using theme variables only
   assets/brand/         Comcast logo files go here
   app/app.js            routes, session handling, keyboard shortcuts
-  app/services/         auth, portal catalog (search, pins, recents), health
-  app/components/       login (with the live painting), home, shared (brand logo, Orion mark, search, sparkline, menu, pop-ups, pointer glow)
+  app/services/         auth, portal catalog (search, pins, recents), health, GitHub
+  app/components/       login (with the live painting), home, shared (brand logo, Orion mark, pull request glyph, search, sparkline, menu, pop-ups, pointer glow)
 tests/                  *.spec.js (browser) and *.server.test.cjs (server)
 docs/THEME.md           the theme rules
 docs/screenshots/       images in this README

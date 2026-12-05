@@ -13,6 +13,8 @@ describe('HomeCtrl', function() {
             $httpBackend = _$httpBackend_;
             $interval = _$interval_;
             $rootScope.showToast = jasmine.createSpy('showToast');
+            // Most specs are about other things: GitHub answers "not connected" unless a spec says otherwise.
+            $httpBackend.when('GET', '/api/github').respond({ configured: false, source: 'GitHub' });
             scope = $rootScope.$new();
             $controller('HomeCtrl', { $scope: scope });
         });
@@ -124,5 +126,7 @@ describe('HomeCtrl', function() {
         expect(scope.ago(null)).toBe('not yet');
         expect(scope.ago(scope.now - 10000)).toBe('just now');
         expect(scope.ago(scope.now - 180000)).toBe('3 min ago');
+        expect(scope.ago(scope.now - 5 * 3600000)).toBe('5 h ago');
+        expect(scope.ago(scope.now - 3 * 86400000)).toBe('3 days ago');
     });
 });

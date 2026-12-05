@@ -20,6 +20,9 @@ angular.module('omwPortal')
                 var ACTIONS = [
                     { id: 'act-pulse', label: 'Production health', icon: 'bi-activity', keywords: 'health status monitoring pulse services production',
                         run: function() { $rootScope.$broadcast('omw:open', 'pulse'); } },
+                    { id: 'act-github', label: 'GitHub: pull requests and builds', icon: 'bi-github',
+                        keywords: 'github git pull requests prs reviews builds ci actions repositories repos code',
+                        run: function() { $rootScope.$broadcast('omw:open', 'github'); } },
                     { id: 'act-tools', label: 'All tools', icon: 'bi-grid-3x3-gap', keywords: 'launchpad apps tools links all browse',
                         run: function() { $rootScope.$broadcast('omw:open', 'tools'); } },
                     { id: 'act-theme', label: 'Switch theme', icon: 'bi-circle-half', keywords: 'theme dark light mode appearance',
@@ -82,7 +85,7 @@ angular.module('omwPortal')
                     if (!item) return;
                     if (item.kind === 'action') {
                         $rootScope.closePalette();
-                        if ($location.path() !== '/home' && /^act-(pulse|tools)$/.test(item.id)) $location.path('/home');
+                        if ($location.path() !== '/home' && /^act-(pulse|tools|github)$/.test(item.id)) $location.path('/home');
                         $timeout(item.run, 0);
                         return;
                     }

@@ -39,6 +39,21 @@ describe('HealthService', function() {
         expect(HealthService.summarise({ configured: true, services: [service('a', 'unknown')] }).overall).toBe('unknown');
     });
 
+    it('puts problems first for the home card and marks data stores with their kind', function() {
+        var db = { id: 'db', name: 'Orion DB', group: 'Data stores', type: 'mongodb', kind: 'MongoDB', status: 'unknown', history: [] };
+        var cache = { id: 'cache', name: 'Orion cache', group: 'Data stores', type: 'redis', kind: 'Redis', status: 'degraded', history: [] };
+        var summary = HealthService.summarise({ configured: true,
+            services: [service('a', 'up'), db, service('b', 'down'), cache, service('c', 'up')] });
+        expect(summary.attention.map(function(item) { return item.id; })).toEqual(['b', 'cache', 'db', 'a', 'c']);
+        expect(summary.services.map(function(item) { return item.id; })).toEqual(['a', 'db', 'b', 'cache', 'c']);
+        expect(db.icon).toBe('bi-database');
+        expect(cache.icon).toBe('bi-lightning-charge');
+        expect(summary.services[0].icon).toBe(null);
+        expect(db.statusLabel).toBe('Not connected');
+        expect(cache.statusLabel).toBe('Needs a look');
+        expect(db.facts).toEqual([]);
+    });
+
     it('asks the server, adding refresh=1 for a manual check', function() {
         var result;
         $httpBackend.expectGET('/api/health?refresh=1').respond({ configured: true, checkedAt: 5, services: [service('a', 'up')] });

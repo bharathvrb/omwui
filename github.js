@@ -271,6 +271,7 @@ function createGitHub(options = {}) {
         const sample = repos.find(repo => repo.url);
         const site = sample ? new URL(sample.url).origin : null;
         summary = {
+            source: site ? (site === 'https://github.com' ? 'GitHub' : 'GitHub Enterprise') : settings.source,
             webUrl: site ? site + (settings.org && !settings.repos.length ? '/' + settings.org : '') : settings.webUrl,
             repos,
             pulls,

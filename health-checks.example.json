@@ -13,5 +13,22 @@
         "group": "Applications",
         "environment": "Production",
         "url": "https://<quote-management-route>/health"
+    },
+    {
+        "id": "orion-db",
+        "name": "Orion DB",
+        "type": "mongodb",
+        "group": "Data stores",
+        "environment": "Production",
+        "connection": "ORION_MONGODB_URI",
+        "dashboardUrl": "https://<atlas-or-ops-manager-page-for-the-cluster>"
+    },
+    {
+        "id": "orion-cache",
+        "name": "Orion cache",
+        "type": "redis",
+        "group": "Data stores",
+        "environment": "Production",
+        "connection": "ORION_REDIS_URL"
     }
 ]

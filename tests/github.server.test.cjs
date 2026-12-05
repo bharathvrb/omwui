@@ -125,6 +125,7 @@ test('the summary lists repositories, builds and pull requests; the token stays 
     assert.ok(!JSON.stringify(body).includes('ghp_test'));
     assert.equal(body.configured, true);
     assert.equal(body.webUrl, 'https://github.com');
+    assert.equal(body.source, 'GitHub', 'named after where the repositories live, not the API address');
     assert.equal(body.error, null);
     // Most recently pushed first.
     assert.deepEqual(body.repos.map(repo => repo.name), ['order-sync', 'quote-api', 'docs']);

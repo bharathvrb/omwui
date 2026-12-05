@@ -3,8 +3,8 @@
 // The home page fits on one screen: favourites, the areas of the catalog, production health and help.
 // Everything longer opens in a pop-up: the tool list of an area, production details and team updates.
 angular.module('omwPortal')
-    .controller('HomeCtrl', ['$scope', '$rootScope', '$interval', '$window', '$document', 'PortalService', 'HealthService',
-        function($scope, $rootScope, $interval, $window, $document, PortalService, HealthService) {
+    .controller('HomeCtrl', ['$scope', '$rootScope', '$interval', '$window', '$document', 'PortalService', 'HealthService', 'GitHubService',
+        function($scope, $rootScope, $interval, $window, $document, PortalService, HealthService, GitHubService) {
             var config = $window.APP_CONFIG || {};
             var refreshSeconds = Math.max(15, Number(config.healthRefreshSeconds) || 60);
             var MAX_DOCK = 8;
@@ -138,7 +138,10 @@ angular.module('omwPortal')
             };
             $scope.loadHealth();
             var healthTimer = $interval(function() {
-                if (!$document[0].hidden) $scope.loadHealth();
+                if ($document[0].hidden) return;
+                $scope.loadHealth();
+                // The server keeps GitHub for a few minutes, so asking as often as for health costs GitHub nothing.
+                $scope.loadGitHub();
             }, refreshSeconds * 1000);
 
             $scope.openPulse = function(service) {
@@ -150,7 +153,8 @@ angular.module('omwPortal')
                 var seconds = Math.max(0, Math.round(($scope.now - timestamp) / 1000));
                 if (seconds < 45) return 'just now';
                 var minutes = Math.round(seconds / 60);
-                return minutes < 60 ? minutes + ' min ago' : Math.round(minutes / 60) + ' h ago';
+                var hours = Math.round(minutes / 60);
+                return minutes < 60 ? minutes + ' min ago' : hours < 48 ? hours + ' h ago' : Math.round(hours / 24) + ' days ago';
             };
             $scope.latency = function(ms) {
                 return ms === null || ms === undefined ? '—' : ms >= 1000 ? (ms / 1000).toFixed(1) + ' s' : ms + ' ms';
@@ -160,6 +164,60 @@ angular.module('omwPortal')
             };
             $scope.monitoringLinks = PortalService.linksIn('monitoring');
 
+            // ---------- GitHub ----------
+            $scope.github = null;
+            $scope.githubState = 'loading';
+            $scope.gh = { open: false, tab: 'pulls', text: '' };
+            var githubLoading = false;
+
+            $scope.loadGitHub = function(manual) {
+                if (githubLoading) return;
+                githubLoading = true;
+                $scope.githubRefreshing = !!manual;
+                GitHubService.load(manual).then(function(summary) {
+                    $scope.github = summary;
+                    $scope.githubState = summary.state;
+                    $scope.githubError = summary.error;
+                }, function(error) {
+                    if (error && error.status === 401) return;
+                    $scope.githubError = 'GitHub unavailable' + (error && error.status ? ' (HTTP ' + error.status + ')' : '');
+                    if (!$scope.github) $scope.githubState = 'error';
+                }).finally(function() {
+                    githubLoading = false;
+                    $scope.githubRefreshing = false;
+                });
+            };
+            $scope.loadGitHub();
+
+            $scope.githubLine = function() {
+                return { loading: 'Loading…', empty: 'Not connected', error: 'Unavailable' }[$scope.githubState] || $scope.github.pullsLine;
+            };
+            $scope.openGitHub = function(tab) {
+                $scope.gh.tab = tab || ($scope.github && !$scope.github.pulls.length && $scope.github.repos.length ? 'repos' : 'pulls');
+                $scope.gh.text = '';
+                $scope.gh.open = true;
+            };
+            function matches(text) {
+                var words = $scope.gh.text.trim().toLowerCase().split(/\s+/).filter(Boolean);
+                return words.every(function(word) { return text.toLowerCase().indexOf(word) !== -1; });
+            }
+            $scope.ghPulls = function() {
+                return ($scope.github ? $scope.github.pulls : []).filter(function(pull) {
+                    return matches([pull.title, pull.repo, '#' + pull.number, pull.author, pull.draft ? 'draft' : ''].join(' '));
+                });
+            };
+            $scope.ghRepos = function() {
+                return ($scope.github ? $scope.github.repos : []).filter(function(repo) {
+                    return matches([repo.fullName, repo.description, repo.build ? repo.build.label : ''].join(' '));
+                });
+            };
+            $scope.engineeringLinks = ['pipelines', 'work-board'].map(PortalService.get).filter(Boolean);
+            // Links from GitHub open in a new tab; the server passes on https addresses only.
+            $scope.openExternal = function(url, $event) {
+                if ($event) $event.stopPropagation();
+                if (/^https:\/\//.test(url || '')) $window.open(url, '_blank', 'noopener,noreferrer');
+            };
+
             // ---------- Updates pop-up ----------
             $scope.updates = { open: false };
 
@@ -167,6 +225,7 @@ angular.module('omwPortal')
             var stopOpen = $rootScope.$on('omw:open', function(event, what) {
                 if (what === 'pulse') $scope.openPulse();
                 if (what === 'tools') $scope.openTools('all');
+                if (what === 'github') $scope.openGitHub();
             });
 
             $scope.$on('$destroy', function() {

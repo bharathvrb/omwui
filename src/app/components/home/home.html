@@ -47,10 +47,15 @@
           <span class="omw-tile-count">{{countIn(category.id)}} {{countIn(category.id) === 1 ? 'tool' : 'tools'}}</span>
           <i class="bi bi-arrow-up-right omw-tile-go" aria-hidden="true"></i>
         </button>
-        <button type="button" class="omw-tile omw-tile-search tone-neutral" ng-click="openPalette()" aria-haspopup="dialog">
-          <span class="omw-icon-tile omw-icon-lg" aria-hidden="true"><i class="bi bi-search"></i></span>
-          <span class="omw-tile-name">Search everything</span>
-          <span class="omw-tile-count"><kbd>{{shortcutKey}} K</kbd></span>
+        <button type="button" class="omw-tile omw-tile-github tone-ink" ng-click="openGitHub()" aria-haspopup="dialog">
+          <span class="omw-icon-tile omw-icon-lg" aria-hidden="true"><i class="bi bi-github"></i></span>
+          <i class="bi bi-github omw-tile-watermark" aria-hidden="true"></i>
+          <span class="omw-tile-build" ng-if="githubState === 'ready' && github.builds" ng-class="'is-' + github.builds.status">
+            <span class="omw-dot" aria-hidden="true"></span>{{github.builds.text}}
+          </span>
+          <i class="bi bi-arrow-up-right omw-tile-go" ng-if="!(githubState === 'ready' && github.builds)" aria-hidden="true"></i>
+          <span class="omw-tile-name">GitHub</span>
+          <span class="omw-tile-count">{{githubLine()}}</span>
         </button>
       </section>
     </div>
@@ -87,10 +92,11 @@
         </div>
 
         <ul class="omw-service-list" ng-if="healthState === 'ready'">
-          <li ng-repeat="service in health.services | limitTo:5 track by service.id">
+          <li ng-repeat="service in health.attention | limitTo:5 track by service.id">
             <button type="button" ng-class="'is-' + service.status" ng-click="openPulse(service)" aria-haspopup="dialog">
               <span class="omw-dot" aria-hidden="true"></span>
-              <span class="omw-service-name">{{service.name}}</span>
+              <span class="omw-service-name">{{service.name}}<span class="omw-visually-hidden" ng-if="service.icon">, {{service.kind}}</span></span>
+              <i class="bi omw-service-kind" ng-if="service.icon" ng-class="service.icon" title="{{service.kind}}" aria-hidden="true"></i>
               <span class="omw-service-value">{{service.status === 'down' ? 'Down' : latency(service.latencyMs)}}</span>
             </button>
           </li>
@@ -186,7 +192,7 @@
         <div class="omw-empty omw-empty-setup" ng-if="healthState === 'empty' || healthState === 'error'">
           <div class="omw-radar" aria-hidden="true"><i></i><i></i><i></i><span></span></div>
           <p>{{healthState === 'empty' ? 'Connect your services' : 'Health is unavailable'}}</p>
-          <small ng-if="healthState === 'empty'">List each service’s health URL in <code>health-checks.json</code> on the server.</small>
+          <small ng-if="healthState === 'empty'">List health URLs, MongoDB and Redis in <code>health-checks.json</code> on the server.</small>
           <small ng-if="healthState === 'error'">{{healthError}}</small>
         </div>
 
@@ -197,16 +203,20 @@
             <header>
               <span class="omw-dot" aria-hidden="true"></span>
               <h3>{{service.name}}</h3>
+              <span class="omw-kind" ng-if="service.icon"><i class="bi" ng-class="service.icon" aria-hidden="true"></i>{{service.kind}}</span>
               <span class="omw-pulse-state">{{service.statusLabel}}</span>
             </header>
+            <p class="omw-pulse-detail" ng-if="service.detail && service.status !== 'up'">{{service.detail}}</p>
             <omw-sparkline history="service.history" status="{{service.status}}"></omw-sparkline>
             <dl class="omw-metrics">
               <div><dt>Response</dt><dd>{{latency(service.latencyMs)}}</dd></div>
-              <div><dt>Uptime</dt><dd>{{service.availability === null ? '—' : service.availability + '%'}}</dd></div>
-              <div><dt>HTTP</dt><dd>{{service.httpStatus || '—'}}</dd></div>
+              <div><dt>Availability</dt><dd>{{service.availability === null || service.availability === undefined ? '—' : service.availability + '%'}}</dd></div>
+              <div ng-repeat="fact in service.facts | limitTo:4"><dt>{{fact.label}}</dt><dd title="{{fact.value}}">{{fact.value}}</dd></div>
+              <div ng-if="!service.facts.length && !service.icon"><dt>HTTP</dt><dd>{{service.httpStatus || '—'}}</dd></div>
             </dl>
             <footer>
-              <span class="omw-mono" title="{{service.environment}}">{{service.host}}</span>
+              <span class="omw-mono" title="{{service.environment}}">{{service.host || service.environment}}</span>
+              <span class="omw-version" ng-if="service.version">{{service.version}}</span>
               <button type="button" class="omw-link" ng-if="service.dashboardUrl" ng-click="openDashboard(service)">Dashboard <i class="bi bi-arrow-up-right" aria-hidden="true"></i></button>
             </footer>
           </article>
@@ -215,6 +225,101 @@
 
       <footer class="omw-dialog-foot">
         <button type="button" class="omw-chip" ng-repeat="link in monitoringLinks track by link.id" ng-click="open(link)" ng-class="{'is-soon': !link.linked}">
+          <i class="bi" ng-class="link.icon" aria-hidden="true"></i>{{link.title}}
+        </button>
+      </footer>
+    </div>
+  </dialog>
+
+  <!-- ===== GitHub pop-up ===== -->
+  <dialog class="omw-dialog omw-dialog-lg omw-github" omw-dialog="gh.open" aria-labelledby="gh-title">
+    <div class="omw-dialog-body">
+      <header class="omw-dialog-head">
+        <span class="omw-icon-tile tone-ink" aria-hidden="true"><i class="bi bi-github"></i></span>
+        <h2 id="gh-title">{{github.source || 'GitHub'}}</h2>
+        <label class="omw-search-field" ng-if="githubState === 'ready'">
+          <i class="bi bi-search" aria-hidden="true"></i>
+          <span class="omw-visually-hidden">Filter</span>
+          <input type="search" ng-model="gh.text" ng-model-options="{ debounce: 100 }" placeholder="Filter" maxlength="80" autocomplete="off">
+        </label>
+        <button type="button" class="omw-icon-btn" ng-click="loadGitHub(true)" ng-disabled="githubRefreshing || githubState !== 'ready'" aria-label="Refresh" title="Refresh">
+          <i class="bi bi-arrow-clockwise" ng-class="{'omw-spin': githubRefreshing}" aria-hidden="true"></i>
+        </button>
+        <button type="button" class="omw-icon-btn" ng-click="gh.open = false" aria-label="Close" autofocus><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+      </header>
+
+      <div class="omw-gh-bar" ng-if="githubState === 'ready'">
+        <nav class="omw-tabs" aria-label="GitHub">
+          <button type="button" ng-click="gh.tab = 'pulls'" ng-class="{'is-active': gh.tab === 'pulls'}" aria-pressed="{{gh.tab === 'pulls'}}">
+            <omw-pull-glyph></omw-pull-glyph>Pull requests <span>{{github.counts.pulls}}</span>
+          </button>
+          <button type="button" ng-click="gh.tab = 'repos'" ng-class="{'is-active': gh.tab === 'repos'}" aria-pressed="{{gh.tab === 'repos'}}">
+            <i class="bi bi-journal-code" aria-hidden="true"></i>Repositories <span>{{github.repos.length}}</span>
+          </button>
+        </nav>
+        <p class="omw-gh-meta" role="status">
+          <span class="omw-gh-builds" ng-if="github.builds" ng-class="'is-' + github.builds.status"><span class="omw-dot" aria-hidden="true"></span>{{github.builds.text}}</span>
+          <span class="omw-gh-warn" ng-if="githubError"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i>{{githubError}}</span>
+          <span>Updated {{ago(github.fetchedAt)}}</span>
+        </p>
+      </div>
+
+      <div class="omw-dialog-scroll">
+        <div class="omw-empty omw-empty-setup" ng-if="githubState === 'empty' || githubState === 'error'">
+          <div class="omw-radar omw-radar-ink" aria-hidden="true"><i></i><i></i><i></i><span></span></div>
+          <p>{{githubState === 'empty' ? 'Connect GitHub' : 'GitHub is unavailable'}}</p>
+          <small ng-if="githubState === 'empty'">Set <code>GITHUB_TOKEN</code> and <code>GITHUB_REPOS</code> on the server.</small>
+          <small ng-if="githubState === 'error'">{{githubError}}</small>
+        </div>
+        <div class="omw-empty" ng-if="githubState === 'loading'"><i class="bi bi-three-dots" aria-hidden="true"></i></div>
+
+        <ul class="omw-pr-list" ng-if="githubState === 'ready' && gh.tab === 'pulls'">
+          <li ng-repeat="pull in ghPulls() track by pull.repoFullName + '#' + pull.number" ng-class="{'is-draft': pull.draft}">
+            <button type="button" class="omw-pr" ng-click="openExternal(pull.url)" ng-disabled="!pull.url">
+              <span class="omw-pr-icon" aria-hidden="true"><omw-pull-glyph></omw-pull-glyph></span>
+              <span class="omw-pr-text">
+                <strong>{{pull.title}}<span class="omw-visually-hidden">, opens in a new tab</span></strong>
+                <small><b>{{pull.repo}}</b> #{{pull.number}} · {{pull.author}} · {{ago(pull.updatedAt)}}</small>
+              </span>
+              <span class="omw-soon" ng-if="pull.draft">Draft</span>
+              <span class="omw-pr-review" ng-if="pull.reviewers && !pull.draft" title="Review requested"><i class="bi bi-eye" aria-hidden="true"></i>Review</span>
+              <i class="bi bi-arrow-up-right omw-pr-go" aria-hidden="true"></i>
+            </button>
+          </li>
+        </ul>
+
+        <div class="omw-repo-grid" ng-if="githubState === 'ready' && gh.tab === 'repos'">
+          <article class="omw-repo" ng-repeat="repo in ghRepos() track by repo.fullName" ng-class="{'is-broken': repo.error}">
+            <header>
+              <i class="bi" ng-class="repo.private ? 'bi-lock' : 'bi-journal-code'" aria-hidden="true"></i>
+              <button type="button" class="omw-repo-open" ng-click="openExternal(repo.url)" ng-disabled="!repo.url">
+                {{repo.name}}<span class="omw-visually-hidden">, opens in a new tab</span>
+              </button>
+              <button type="button" class="omw-build" ng-if="repo.build" ng-class="'is-' + repo.build.status"
+                      ng-click="openExternal(repo.build.url, $event)" title="Latest build on {{repo.defaultBranch}}">
+                <span class="omw-dot" aria-hidden="true"></span>{{repo.build.label}}
+              </button>
+            </header>
+            <p>{{repo.error || repo.description || repo.fullName}}</p>
+            <footer ng-if="!repo.error">
+              <span><omw-pull-glyph></omw-pull-glyph>{{repo.openPulls}}{{repo.morePulls ? '+' : ''}} open</span>
+              <span><i class="bi bi-git" aria-hidden="true"></i>{{repo.defaultBranch}}</span>
+              <span><i class="bi bi-clock-history" aria-hidden="true"></i>{{ago(repo.pushedAt)}}</span>
+            </footer>
+          </article>
+        </div>
+
+        <div class="omw-empty" ng-if="githubState === 'ready' && (gh.tab === 'pulls' ? !ghPulls().length : !ghRepos().length)">
+          <i class="bi" ng-class="gh.text ? 'bi-search' : 'bi-check2-circle'" aria-hidden="true"></i>
+          <p>{{gh.text ? 'Nothing matches “' + gh.text + '”' : gh.tab === 'pulls' ? 'No open pull requests' : 'No repositories'}}</p>
+        </div>
+      </div>
+
+      <footer class="omw-dialog-foot">
+        <button type="button" class="omw-chip omw-chip-ink" ng-if="github.webUrl" ng-click="openExternal(github.webUrl)">
+          <i class="bi bi-github" aria-hidden="true"></i>Open {{github.source}}
+        </button>
+        <button type="button" class="omw-chip" ng-repeat="link in engineeringLinks track by link.id" ng-click="open(link)" ng-class="{'is-soon': !link.linked}">
           <i class="bi" ng-class="link.icon" aria-hidden="true"></i>{{link.title}}
         </button>
       </footer>

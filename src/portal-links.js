@@ -87,6 +87,12 @@ window.OMW_PORTAL = {
         { id: 'environments', category: 'engineering',
             title: 'Environments', description: 'Base URLs, versions and owners for dev, test and production.',
             icon: 'bi-hdd-stack', url: '', tags: ['dev', 'qa', 'prod', 'urls'] },
+        { id: 'mongodb-console', category: 'engineering',
+            title: 'MongoDB console', description: 'Clusters, slow queries, backups and alerts for the team\'s databases.',
+            icon: 'bi-database', url: '', tags: ['mongodb', 'atlas', 'ops manager', 'compass', 'database', 'db'] },
+        { id: 'redis-console', category: 'engineering',
+            title: 'Redis console', description: 'Keys, memory, slow log and replication for the team\'s caches.',
+            icon: 'bi-lightning-charge', url: '', tags: ['redis', 'cache', 'redis insight', 'elasticache', 'keys'] },
 
         // Team & support
         { id: 'on-call', category: 'team',

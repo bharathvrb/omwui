@@ -88,3 +88,14 @@ angular.module('omwPortal')
             }
         };
     }]);
+
+angular.module('omwPortal')
+    // A pull request: a branch that leaves the main line and comes back. Bootstrap Icons has no such symbol.
+    .directive('omwPullGlyph', [function() {
+        return {
+            restrict: 'E',
+            template: '<svg class="omw-glyph" viewBox="0 0 16 16" aria-hidden="true" focusable="false">' +
+                '<circle cx="4" cy="3.5" r="1.8"></circle><circle cx="4" cy="12.5" r="1.8"></circle><circle cx="12" cy="12.5" r="1.8"></circle>' +
+                '<path d="M4 5.3v5.4M12 10.7V7a2.5 2.5 0 0 0-2.5-2.5H7"></path><path d="M8.6 2.9 7 4.5l1.6 1.6"></path></svg>'
+        };
+    }]);
