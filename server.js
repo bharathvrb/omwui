@@ -6,10 +6,12 @@ const path = require('node:path');
 const createLocalAuth = require('./local-auth');
 const createSsoAuth = require('./sso-auth');
 const createHealthChecks = require('./health-checks');
+const createGitHub = require('./github');
 const createStaticHandler = require('./static-files');
 
 // Browsers may load scripts only from this app. Microsoft sign-in is the one external service.
-// Production health is checked by this server (health-checks.js), never by the browser.
+// Production health (health-checks.js) and GitHub (github.js) are read by this server, never by the browser,
+// so tokens and connection strings stay here.
 // Inline styles are allowed because the UI sets some element styles; scripts never run inline.
 const DEFAULT_CSP = [
     "default-src 'self'", "script-src 'self'", "style-src 'self' 'unsafe-inline'", "img-src 'self' data:",
@@ -41,16 +43,21 @@ function securityHeaders(options) {
 function createServer(options = {}) {
     const localAuth = createLocalAuth({ now: options.now });
     const ssoAuth = createSsoAuth({ ...options.sso, now: options.now });
+    const getUser = req => localAuth.getUser(req) || ssoAuth.getUser(req);
     const healthChecks = createHealthChecks({
         file: process.env.OMW_HEALTH_CHECKS_FILE || path.join(__dirname, 'health-checks.json'),
         ...options.health, now: options.now,
-        getUser: req => localAuth.getUser(req) || ssoAuth.getUser(req)
+        getUser
+    });
+    const github = createGitHub({
+        ...options.github, now: options.now,
+        getUser
     });
     const serveStatic = createStaticHandler({ root: options.root || path.join(__dirname, 'dist') });
     const headers = securityHeaders(options);
     // ssoAuth must run before serveStatic: it intercepts GET / when Azure AD's redirect carries
     // ?code=/?error= (the SPA fallback would otherwise just serve index.html for that same path).
-    const stages = [localAuth, ssoAuth, healthChecks, serveStatic];
+    const stages = [localAuth, ssoAuth, healthChecks, github, serveStatic];
 
     const server = http.createServer((req, res) => {
         Object.keys(headers).forEach(name => res.setHeader(name, headers[name]));
