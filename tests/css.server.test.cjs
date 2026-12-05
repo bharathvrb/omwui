@@ -28,8 +28,8 @@ test('app.css holds no colour values, only theme variables', () => {
 test('every variable app.css uses is defined', () => {
     const theme = css('theme.css') + css('app.css');
     const defined = new Set([...theme.matchAll(/(--[\w-]+)\s*:/g)].map((match) => match[1]));
-    // Set at run time by the pointer-glow and tilt directives (with fallbacks in the stylesheet).
-    ['--mx', '--my', '--i', '--tilt-x', '--tilt-y', '--glare-x', '--glare-y'].forEach((name) => defined.add(name));
+    // Set at run time by the pointer-glow directive (with fallbacks in the stylesheet).
+    ['--mx', '--my'].forEach((name) => defined.add(name));
     const used = new Set([...withoutComments(css('app.css')).matchAll(/var\((--[\w-]+)/g)].map((match) => match[1]));
     const missing = [...used].filter((name) => !defined.has(name));
     assert.deepStrictEqual(missing, []);

@@ -110,13 +110,13 @@ angular.module('omwPortal')
                     r.y = y;
                     r.xs = [x];
                     r.ys = [y];
-                    r.speed = (1.2 + Math.random() * 1.3) * unit;
+                    r.speed = (0.85 + Math.random() * 0.85) * unit;
                     r.vx = Math.cos(angle) * r.speed * (1 + (burst || 0));
                     r.vy = Math.sin(angle) * r.speed * (1 + (burst || 0));
                     r.age = 0;
                     r.life = splash ? 70 + Math.random() * 50 : 340 + Math.random() * 520;
                     r.length = splash ? 46 + Math.random() * 20 : 90 + Math.random() * 120;
-                    r.width = (splash ? 7 + Math.random() * 6 : 5 + Math.random() * 12) * unit;
+                    r.width = (splash ? 6 + Math.random() * 5 : 4 + Math.random() * 9) * unit;
                     r.twist = 0.6 + Math.random() * 1.4;
                     r.phase = Math.random() * Math.PI * 2;
                     r.dying = false;
@@ -128,7 +128,7 @@ angular.module('omwPortal')
                 }
 
                 function ribbonCount() {
-                    return width < 720 ? 12 : width < 1100 ? 18 : 24;
+                    return width < 720 ? 8 : width < 1100 ? 11 : 14;
                 }
 
                 // Where a ray from the card's centre leaves the card.
@@ -148,8 +148,8 @@ angular.module('omwPortal')
                         var angle = i / count * Math.PI * 2 + (Math.random() - 0.5) * 0.3;
                         var edge = cardEdge(angle);
                         var r = ribbon(i % TONES.length, 'current');
-                        launch(r, edge.x, edge.y, angle, 3.2);
-                        r.wait = i * 1.2;
+                        launch(r, edge.x, edge.y, angle, 1.6);
+                        r.wait = i * 2.4;
                         ribbons.push(r);
                     }
                 }
@@ -157,11 +157,11 @@ angular.module('omwPortal')
                 // Signing in: the whole painting rushes outwards from the card, with a splash from every side.
                 function rush() {
                     rushing = 1;
-                    for (var i = 0; i < 12; i++) {
-                        var angle = i / 12 * Math.PI * 2;
+                    for (var i = 0; i < 8; i++) {
+                        var angle = i / 8 * Math.PI * 2;
                         var edge = cardEdge(angle);
                         var r = ribbon(i % TONES.length, 'splash');
-                        launch(r, edge.x, edge.y, angle, 5);
+                        launch(r, edge.x, edge.y, angle, 3.5);
                         marks.push(r);
                     }
                 }
@@ -207,7 +207,7 @@ angular.module('omwPortal')
                             var distance = Math.sqrt(dx * dx + dy * dy) || 1;
                             var reach = 250 * unit;
                             if (distance < reach) {
-                                var force = Math.pow(1 - distance / reach, 2) * 3.2 * r.speed * swirl;
+                                var force = Math.pow(1 - distance / reach, 2) * 2.2 * r.speed * swirl;
                                 tx += -dy / distance * force;
                                 ty += dx / distance * force;
                             }
@@ -248,8 +248,8 @@ angular.module('omwPortal')
                         if (rushing) {
                             var centre = card || { x: width / 2, y: height / 2 };
                             var away = Math.atan2(r.y - centre.y, r.x - centre.x);
-                            tx += Math.cos(away) * r.speed * 9 * rushing;
-                            ty += Math.sin(away) * r.speed * 9 * rushing;
+                            tx += Math.cos(away) * r.speed * 6 * rushing;
+                            ty += Math.sin(away) * r.speed * 6 * rushing;
                         }
                         var steer = Math.min(1, (0.035 + grip * 0.12 + rushing * 0.06) * k);
                         r.vx += (tx - r.vx) * steer;
@@ -417,7 +417,7 @@ angular.module('omwPortal')
 
                 function loop(now) {
                     handle = $window.requestAnimationFrame(loop);
-                    // The card settles into place (and tilts), so look at where it is now and then.
+                    // The card rises into place, so look at where it is now and then.
                     if (++frames % 45 === 0) measureCard();
                     var k = lastFrame ? Math.min(2.5, (now - lastFrame) / STEP_MS) : 1;
                     lastFrame = now;
