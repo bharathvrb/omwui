@@ -30,7 +30,7 @@ The service names in the production screenshots are test services running on the
 
 | You want to… | The portal gives you… |
 | --- | --- |
-| Get in | **Sign in with Comcast SSO** (Microsoft Entra ID). An optional team username and password works alongside it. The sign-in sky is painted live in the six Comcast colours around a plain card that matches the home page: ribbons drift past, the pointer paints, a click splashes, and the paint rushes outwards when sign-in starts. With reduced motion it is a still painting. |
+| Get in | **Sign in with Comcast SSO** (Microsoft Entra ID). An optional team username and password works alongside it. The sign-in page is plain Comcast blue, painted live in the brand colours around a card that matches the home page: ribbons drift past, the pointer paints, a click splashes, and the paint rushes outwards when sign-in starts. With reduced motion it is a still painting. |
 | Open a tool fast | **Favorites**: star any tool and it joins the row at the top. Until then it shows the suggested quick links. |
 | Find anything | **Search**: press **Ctrl K** (⌘ K on a Mac) or **/** anywhere. It matches titles, tags, descriptions and initials ("pd" finds Production dashboards); arrow keys and Enter open it. |
 | Browse everything | **Area tiles** (Applications, Production monitoring, Wiki & knowledge, Engineering, Team & support). A tile opens a pop-up with that area's tools, area tabs and a filter box. |
@@ -234,7 +234,7 @@ src/
   assets/brand/         Comcast logo files go here
   app/app.js            routes, session handling, keyboard shortcuts
   app/services/         auth, portal catalog (search, pins, recents), health
-  app/components/       login (with the painted sky), home, shared (brand logo, Orion mark, search, sparkline, menu, pop-ups, pointer glow)
+  app/components/       login (with the live painting), home, shared (brand logo, Orion mark, search, sparkline, menu, pop-ups, pointer glow)
 tests/                  *.spec.js (browser) and *.server.test.cjs (server)
 docs/THEME.md           the theme rules
 docs/screenshots/       images in this README

@@ -1,13 +1,14 @@
 'use strict';
 
-// The sign-in sky, painted live in the six Comcast colours.
+// The sign-in background, painted live in the six Comcast colours.
 //  * When the page opens, ribbons of paint pour out from the card's edges, then settle into a slow current
 //    that flows around the card like water around a stone.
 //  * They keep flowing and twisting like silk, then thin out and re-appear somewhere else.
 //  * The pointer is a brush: moving it paints a trail through the spectrum and swirls the ribbons around it.
 //  * A click or tap on the sky splashes all six colours from that point.
 //  * omw-paint-sky="expression": when it turns true (signing in), the paint rushes outwards.
-// Colours come from the theme (--brand-*), never from this file. With reduced motion it paints one still picture.
+// Colours come from the theme (--paint-*: the brand colours, with blue as white on the blue background), never
+// from this file. With reduced motion it paints one still picture.
 angular.module('omwPortal')
     .directive('omwPaintSky', ['$window', function($window) {
         var TONES = ['yellow', 'orange', 'red', 'purple', 'blue', 'green'];
@@ -33,7 +34,6 @@ angular.module('omwPortal')
                 var sheen = '';
                 var ink = '';
                 var edges = null;      // fades under the logo bar and the footer
-                var dark = false;
                 var ribbons = [];      // the current: always the same number, re-launched when they fade
                 var marks = [];        // splashes and finished brush strokes, fading away
                 var brush = null;      // the stroke under the pointer
@@ -50,11 +50,10 @@ angular.module('omwPortal')
                 // ---------- Theme and size ----------
                 function readTheme() {
                     var style = $window.getComputedStyle(root);
-                    colours = TONES.map(function(tone) { return style.getPropertyValue('--brand-' + tone).trim(); });
+                    colours = TONES.map(function(tone) { return style.getPropertyValue('--paint-' + tone).trim(); });
                     sheen = style.getPropertyValue('--white').trim();
                     ink = style.getPropertyValue('--brand-ink').trim();
                     edges = null;
-                    dark = root.getAttribute('data-theme') === 'dark';
                 }
 
                 function resize() {
@@ -348,15 +347,15 @@ angular.module('omwPortal')
                     var colour = colours[r.tone];
                     if (!colour) return;
                     ctx.fillStyle = colour;
-                    ctx.globalAlpha = dark ? 0.16 : 0.11;
+                    ctx.globalAlpha = 0.16;
                     outline(r, 2.6);
                     ctx.fill();
-                    ctx.globalAlpha = dark ? 0.92 : 0.84;
+                    ctx.globalAlpha = 0.92;
                     var shape = outline(r, 1);
                     ctx.fill();
                     // A thin highlight along one edge reads as the sheen of wet paint.
                     if (!sheen || r.kind === 'stroke') return;
-                    ctx.globalAlpha = dark ? 0.28 : 0.42;
+                    ctx.globalAlpha = 0.3;
                     ctx.strokeStyle = sheen;
                     ctx.lineWidth = Math.max(1, r.width * 0.12);
                     ctx.beginPath();

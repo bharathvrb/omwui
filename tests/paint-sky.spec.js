@@ -3,8 +3,8 @@
 describe('omwPaintSky (the painted sign-in sky)', function() {
     // The theme stylesheet is not loaded in these tests, so give the painting its colours here.
     var THEME = {
-        '--brand-yellow': '#fcb711', '--brand-orange': '#f37021', '--brand-red': '#cc004c',
-        '--brand-purple': '#6460aa', '--brand-blue': '#0089d0', '--brand-green': '#0db14b',
+        '--paint-yellow': '#fcb711', '--paint-orange': '#f37021', '--paint-red': '#cc004c',
+        '--paint-purple': '#6460aa', '--paint-blue': '#ffffff', '--paint-green': '#0db14b',
         '--white': '#ffffff', '--brand-ink': '#0b0d12'
     };
     var host;

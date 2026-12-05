@@ -48,17 +48,20 @@
     --backdrop: rgba(11, 13, 18, .42);
     --grid-dot: #cfd4dc;
 
-    /* ---- Sign-in sky: tints of Comcast blue only ---- */
-    --login-top: #f4faff;
-    --login-mid: #e2f1fb;
-    --login-bottom: #cae4f6;
-    --login-dot: #a3cdea;
-    --login-glow: rgba(0, 137, 208, .22);
-    --login-halo: rgba(255, 255, 255, .9);
-    --login-card: #ffffff;
-    --login-border: #cfe5f4;
-    --login-text: #3b5a72;
-    --login-shadow: 0 30px 70px -34px rgba(0, 94, 143, .4), 0 8px 22px -14px rgba(0, 94, 143, .2);
+    /* ---- Sign-in: plain Comcast blue (the button blue), with the painting over it ---- */
+    --login-bg: var(--primary-fill);
+    --login-on: var(--white);                      /* logo, footer and theme button on the blue */
+    --login-on-muted: rgba(255, 255, 255, .82);
+    --login-control: rgba(255, 255, 255, .14);
+    --login-control-border: rgba(255, 255, 255, .32);
+    --login-shadow: 0 30px 70px -28px rgba(0, 32, 58, .6), 0 10px 26px -16px rgba(0, 32, 58, .4);
+    /* The painting's colours: the six brand colours, except that blue paints in white on the blue background. */
+    --paint-yellow: var(--brand-yellow);
+    --paint-orange: var(--brand-orange);
+    --paint-red: var(--brand-red);
+    --paint-purple: var(--brand-purple);
+    --paint-blue: var(--white);
+    --paint-green: var(--brand-green);
 
     /* ---- Action: Comcast blue, deepened so white text on it passes WCAG AA ---- */
     --primary: #0072ad;          /* links, icons, focus */
@@ -107,16 +110,12 @@
     --text-faint: #667085;
     --backdrop: rgba(0, 0, 0, .62);
     --grid-dot: #262c38;
-    --login-top: #0e2d4a;
-    --login-mid: #081d32;
-    --login-bottom: #04111e;
-    --login-dot: #1b3d5c;
-    --login-glow: rgba(0, 137, 208, .3);
-    --login-halo: rgba(0, 137, 208, .16);
-    --login-card: #0b1d2f;
-    --login-border: #1e3e5c;
-    --login-text: #9cbad2;
+    --login-bg: #0a1f33;                           /* plain deep navy */
+    --login-on-muted: rgba(255, 255, 255, .7);
+    --login-control: rgba(255, 255, 255, .08);
+    --login-control-border: rgba(255, 255, 255, .18);
     --login-shadow: 0 40px 90px -30px rgba(0, 0, 0, .75);
+    --paint-blue: var(--brand-blue);               /* on navy, blue shows */
     --primary: #5cc0f2;
     --primary-fill: #0079b8;
     --primary-fill-hover: #0089d0;

@@ -1,11 +1,8 @@
 <div class="omw-login">
-  <div class="omw-login-bg" aria-hidden="true">
-    <span class="omw-aurora omw-aurora-1"></span><span class="omw-aurora omw-aurora-2"></span>
-  </div>
   <canvas class="omw-paint" omw-paint-sky="signingIn || localSigningIn" aria-hidden="true"></canvas>
 
   <header class="omw-login-top">
-    <omw-brand-logo></omw-brand-logo>
+    <omw-brand-logo tone="dark"></omw-brand-logo>
     <button type="button" class="omw-icon-btn" ng-click="cycleTheme()" aria-label="Theme: {{themePreference}}" title="Theme: {{themePreference}}">
       <i class="bi" ng-class="themeIcon()" aria-hidden="true"></i>
     </button>
