@@ -29,15 +29,14 @@ Rules:
   `--status-text` and `--status-soft`: green, yellow, red and grey.
 - **Everything else is neutral.** Surfaces, borders and text use the neutral tokens (`--surface`, `--border`,
   `--text`, `--text-muted`…), which switch for dark mode.
-- **The sign-in page is plain Comcast blue, painted live.** Its background is one flat colour, `--login-bg`: the
-  button blue (`--primary-fill`) in light mode and a deep navy in dark mode, with white for the logo, footer and
-  theme button on it (`--login-on`). Over it, `omw-paint-sky` paints ribbons in the brand colours, read at run time
-  from `--paint-*`: the six brand colours, except that blue paints in white on the blue background so it stays
-  visible. The script itself holds no colour (a test checks).
-- **The sign-in card is a home-page card.** It uses the same surface, border, corner radius, type and buttons as
-  the cards and pop-ups on the home page, and the top bar's lockup (the Orion mark tile and the team name). It
-  holds still; the paint pours out from behind it when the page opens, drifts round it, and rushes outwards when
-  sign-in starts.
+- **The sign-in page is plain white, painted live.** Its background is `--login-bg`: white (`--surface`) in light
+  mode and the home page's background (`--bg`) in dark mode. Over it, `omw-paint-sky` paints ribbons in the six
+  brand colours, which it reads from the `--brand-*` variables at run time; the script itself holds no colour
+  (a test checks).
+- **The sign-in panel is the Orion mark, the team name and a home-page card.** The card uses the same surface,
+  border, corner radius, type and buttons as the cards and pop-ups on the home page, with a soft shadow
+  (`--login-shadow`) to lift it off the white. The panel holds still; the paint pours out from behind it when the
+  page opens, drifts round it, and rushes outwards when sign-in starts.
 
 ## Type, shape, depth
 

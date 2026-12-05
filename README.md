@@ -30,7 +30,7 @@ The service names in the production screenshots are test services running on the
 
 | You want to… | The portal gives you… |
 | --- | --- |
-| Get in | **Sign in with Comcast SSO** (Microsoft Entra ID). An optional team username and password works alongside it. The sign-in page is plain Comcast blue, painted live in the brand colours around a card that matches the home page: ribbons drift past, the pointer paints, a click splashes, and the paint rushes outwards when sign-in starts. With reduced motion it is a still painting. |
+| Get in | **Sign in with Comcast SSO** (Microsoft Entra ID). An optional team username and password works alongside it. The sign-in page is plain white, painted live in the six Comcast colours around the Orion mark and a card that matches the home page: ribbons drift past, the pointer paints, a click splashes, and the paint rushes outwards when sign-in starts. With reduced motion it is a still painting. |
 | Open a tool fast | **Favorites**: star any tool and it joins the row at the top. Until then it shows the suggested quick links. |
 | Find anything | **Search**: press **Ctrl K** (⌘ K on a Mac) or **/** anywhere. It matches titles, tags, descriptions and initials ("pd" finds Production dashboards); arrow keys and Enter open it. |
 | Browse everything | **Area tiles** (Applications, Production monitoring, Wiki & knowledge, Engineering, Team & support). A tile opens a pop-up with that area's tools, area tabs and a filter box. |

@@ -7,8 +7,7 @@
 //  * The pointer is a brush: moving it paints a trail through the spectrum and swirls the ribbons around it.
 //  * A click or tap on the sky splashes all six colours from that point.
 //  * omw-paint-sky="expression": when it turns true (signing in), the paint rushes outwards.
-// Colours come from the theme (--paint-*: the brand colours, with blue as white on the blue background), never
-// from this file. With reduced motion it paints one still picture.
+// Colours come from the theme (--brand-*), never from this file. With reduced motion it paints one still picture.
 angular.module('omwPortal')
     .directive('omwPaintSky', ['$window', function($window) {
         var TONES = ['yellow', 'orange', 'red', 'purple', 'blue', 'green'];
@@ -34,6 +33,7 @@ angular.module('omwPortal')
                 var sheen = '';
                 var ink = '';
                 var edges = null;      // fades under the logo bar and the footer
+                var dark = false;
                 var ribbons = [];      // the current: always the same number, re-launched when they fade
                 var marks = [];        // splashes and finished brush strokes, fading away
                 var brush = null;      // the stroke under the pointer
@@ -43,16 +43,17 @@ angular.module('omwPortal')
                 var clock = 0;
                 var lastFrame = 0;
                 var handle = null;
-                var card = null;       // the sign-in card, as an obstacle in the current
+                var card = null;       // the sign-in panel (mark, name and card), as an obstacle in the current
                 var frames = 0;
                 var rushing = 0;       // 1 when sign-in starts, easing back to 0
 
                 // ---------- Theme and size ----------
                 function readTheme() {
                     var style = $window.getComputedStyle(root);
-                    colours = TONES.map(function(tone) { return style.getPropertyValue('--paint-' + tone).trim(); });
+                    colours = TONES.map(function(tone) { return style.getPropertyValue('--brand-' + tone).trim(); });
                     sheen = style.getPropertyValue('--white').trim();
                     ink = style.getPropertyValue('--brand-ink').trim();
+                    dark = root.getAttribute('data-theme') === 'dark';
                     edges = null;
                 }
 
@@ -70,7 +71,7 @@ angular.module('omwPortal')
                 }
 
                 function measureCard() {
-                    var element = host.querySelector('.omw-login-card');
+                    var element = host.querySelector('.omw-login-panel');
                     var rect = element ? element.getBoundingClientRect() : null;
                     if (!rect || !rect.width) {
                         card = null;
@@ -347,15 +348,15 @@ angular.module('omwPortal')
                     var colour = colours[r.tone];
                     if (!colour) return;
                     ctx.fillStyle = colour;
-                    ctx.globalAlpha = 0.16;
+                    ctx.globalAlpha = dark ? 0.16 : 0.1;
                     outline(r, 2.6);
                     ctx.fill();
-                    ctx.globalAlpha = 0.92;
+                    ctx.globalAlpha = dark ? 0.92 : 0.86;
                     var shape = outline(r, 1);
                     ctx.fill();
                     // A thin highlight along one edge reads as the sheen of wet paint.
                     if (!sheen || r.kind === 'stroke') return;
-                    ctx.globalAlpha = 0.3;
+                    ctx.globalAlpha = dark ? 0.28 : 0.45;
                     ctx.strokeStyle = sheen;
                     ctx.lineWidth = Math.max(1, r.width * 0.12);
                     ctx.beginPath();
@@ -449,7 +450,7 @@ angular.module('omwPortal')
                 }
                 function onSky(event) {
                     return !(event.target && event.target.closest &&
-                        event.target.closest('.omw-login-card, .omw-login-top, dialog, button, a, input'));
+                        event.target.closest('.omw-login-panel, .omw-login-top, dialog, button, a, input'));
                 }
                 function onMove(event) {
                     // Over the card (or the top bar, or a pop-up) the brush lifts and the paint stops swirling.

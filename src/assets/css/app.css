@@ -234,32 +234,27 @@ kbd {
 .omw-toast.is-visible { opacity: 1; transform: translate(-50%, 0); }
 @starting-style { .omw-toast.is-visible { opacity: 0; transform: translate(-50%, 16px); } }
 
-/* ---------- Sign-in: plain Comcast blue (navy in dark mode) with the painting over it ---------- */
+/* ---------- Sign-in: a plain white page, painted live around the sign-in card ---------- */
 .omw-login {
     position: relative; display: grid; place-items: center; min-height: 100vh; min-height: 100dvh; padding: 96px 16px; overflow: hidden;
     background: var(--login-bg);
 }
-/* The live painting (omw-paint-sky): Comcast-colour ribbons between the background and the card. */
+/* The live painting (omw-paint-sky): ribbons in the six Comcast colours, behind the card. */
 .omw-paint { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; }
 .omw-login-top { position: absolute; inset: 24px 32px auto; z-index: 2; display: flex; align-items: center; justify-content: space-between; }
-.omw-login-top .omw-brand-logo { color: var(--login-on); }
-.omw-login-top .omw-icon-btn { border-color: var(--login-control-border); background: var(--login-control); color: var(--login-on); }
-.omw-login-top .omw-icon-btn:hover { background: var(--login-control-border); color: var(--login-on); }
-.omw-login-top .omw-icon-btn:focus-visible { outline-color: var(--login-on); }
-/* The card is built like the home page's cards: plain surface, the same border, radius and type, and the same
-   brand lockup as the top bar. The painting stays around it; the card itself holds still. */
+/* The sign-in panel: the team's mark and name, then the card, built like the home page's cards (the same surface,
+   border, radius, type and buttons). The painting flows around the whole panel; the panel itself holds still. */
+.omw-login-panel { position: relative; z-index: 2; display: grid; justify-items: center; gap: 24px; width: min(420px, 100%); }
+.omw-login-brand { display: grid; justify-items: center; text-align: center; animation: omw-rise .5s var(--ease) both; }
+.omw-login-brand .omw-orion-mark { margin-bottom: 14px; }
+.omw-login-brand strong { font-family: var(--font-display); font-size: var(--text-xl); font-weight: 800; letter-spacing: -.02em; }
+.omw-login-brand span { margin-top: 2px; color: var(--text-muted); font-size: var(--text-sm); }
 .omw-login-card {
-    position: relative; z-index: 2; width: min(420px, 100%); padding: 26px 30px 30px;
+    width: 100%; padding: 32px;
     border: 1px solid var(--border); border-radius: var(--radius-xl);
     background: var(--surface); box-shadow: var(--login-shadow);
-    animation: omw-rise .5s var(--ease) .1s both;
+    animation: omw-rise .5s var(--ease) .08s both;
 }
-.omw-login-brand {
-    display: flex; align-items: center; gap: 12px; padding-bottom: 20px; margin-bottom: 22px; border-bottom: 1px solid var(--border);
-}
-.omw-login-brand strong { display: block; font-family: var(--font-display); font-size: var(--text-md); font-weight: 800; }
-.omw-login-brand span { display: block; color: var(--text-muted); font-size: var(--text-sm); }
-.omw-mark-md { width: 40px; height: 40px; padding: 5px 7px; border-radius: 11px; }
 .omw-login-card h1 { font-size: var(--text-2xl); font-weight: 800; }
 .omw-login-sub { margin-top: 4px; color: var(--text-muted); }
 .omw-login-notice { margin-top: 16px; background: var(--primary-soft); color: var(--primary); }
@@ -269,9 +264,9 @@ kbd {
 .omw-login-hint { margin-top: 12px; font-size: var(--text-sm); color: var(--text-muted); }
 .omw-login-foot {
     position: absolute; inset: auto 0 24px; z-index: 2; display: flex; align-items: center; justify-content: center; gap: 10px;
-    color: var(--login-on-muted); font-size: var(--text-xs); font-weight: 600;
+    color: var(--text-muted); font-size: var(--text-xs); font-weight: 600;
 }
-.omw-login-foot .omw-stripe { width: 48px; box-shadow: 0 0 0 2px var(--login-on); }
+.omw-login-foot .omw-stripe { width: 48px; }
 /* ---------- Home ---------- */
 .omw-home { max-width: 1320px; margin: 0 auto; padding: 28px 28px 40px; }
 .omw-welcome {
@@ -576,7 +571,8 @@ kbd {
     .omw-dialog-head .omw-search-field { order: 5; flex-basis: 100%; }
     .omw-dialog-lg { height: 86vh; }
     .omw-login-top { inset: 16px 16px auto; }
-    .omw-login-card { padding: 22px 20px 24px; }
+    .omw-login-card { padding: 24px 20px; }
+    .omw-login-panel { gap: 20px; }
 }
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }

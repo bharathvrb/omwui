@@ -47,12 +47,5 @@ test('the brand palette is the six Comcast colours', () => {
 test('the sign-in painting takes its colours from the theme', () => {
     const script = fs.readFileSync(path.join(__dirname, '..', 'src', 'app', 'components', 'login', 'paint-sky.directive.js'), 'utf8');
     assert.doesNotMatch(script, /#[0-9a-f]{3,8}\b|\brgba?\(|\bhsla?\(/i, 'Read colours from theme variables instead');
-    assert.match(script, /'--paint-' \+ tone/);
-    // Each paint colour is a brand colour, or white (blue on the blue background).
-    const theme = css('theme.css');
-    for (const tone of ['yellow', 'orange', 'red', 'purple', 'blue', 'green']) {
-        const values = [...theme.matchAll(new RegExp('--paint-' + tone + ':\\s*([^;]+);', 'g'))].map((match) => match[1].trim());
-        assert.ok(values.length, '--paint-' + tone + ' is defined');
-        for (const value of values) assert.ok([`var(--brand-${tone})`, 'var(--white)'].includes(value), `--paint-${tone}: ${value}`);
-    }
+    assert.match(script, /'--brand-' \+ tone/);
 });

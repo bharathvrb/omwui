@@ -2,34 +2,38 @@
   <canvas class="omw-paint" omw-paint-sky="signingIn || localSigningIn" aria-hidden="true"></canvas>
 
   <header class="omw-login-top">
-    <omw-brand-logo tone="dark"></omw-brand-logo>
+    <omw-brand-logo></omw-brand-logo>
     <button type="button" class="omw-icon-btn" ng-click="cycleTheme()" aria-label="Theme: {{themePreference}}" title="Theme: {{themePreference}}">
       <i class="bi" ng-class="themeIcon()" aria-hidden="true"></i>
     </button>
   </header>
 
-  <section class="omw-login-card" aria-labelledby="signin-title">
+  <div class="omw-login-panel">
     <div class="omw-login-brand">
-      <omw-orion-mark class="omw-mark-tile omw-mark-md"></omw-orion-mark>
-      <div><strong>{{team.name}}</strong><span>{{team.tagline}}</span></div>
+      <omw-orion-mark class="omw-mark-tile omw-mark-lg"></omw-orion-mark>
+      <strong>{{team.name}}</strong>
+      <span>{{team.tagline}}</span>
     </div>
-    <h1 id="signin-title">Sign in</h1>
-    <p class="omw-login-sub">Use your Comcast account to continue.</p>
 
-    <p class="omw-pill omw-login-notice" ng-if="notice" role="status"><i class="bi" ng-class="notice.icon" aria-hidden="true"></i>{{notice.text}}</p>
+    <section class="omw-login-card" aria-labelledby="signin-title">
+      <h1 id="signin-title">Sign in</h1>
+      <p class="omw-login-sub">Use your Comcast account to continue.</p>
 
-    <button type="button" class="omw-btn omw-btn-primary omw-btn-lg" ng-click="signIn()" ng-disabled="!ssoConfigured || signingIn">
-      <i class="bi" ng-class="signingIn ? 'bi-arrow-repeat omw-spin' : 'bi-microsoft'" aria-hidden="true"></i>
-      <span>{{signingIn ? 'Redirecting…' : 'Sign in with Comcast SSO'}}</span>
-    </button>
-    <p class="omw-login-hint" ng-if="!ssoConfigured" role="status">SSO is not set up on this server yet.</p>
-    <p class="omw-login-hint omw-text-bad" ng-if="authError" role="alert">{{authError}}</p>
+      <p class="omw-pill omw-login-notice" ng-if="notice" role="status"><i class="bi" ng-class="notice.icon" aria-hidden="true"></i>{{notice.text}}</p>
 
-    <div class="omw-login-or" ng-if="localEnabled" aria-hidden="true">or</div>
-    <button type="button" class="omw-btn omw-btn-soft omw-btn-block" ng-if="localEnabled" ng-click="ui.localOpen = true" aria-haspopup="dialog">
-      Use a team account
-    </button>
-  </section>
+      <button type="button" class="omw-btn omw-btn-primary omw-btn-lg" ng-click="signIn()" ng-disabled="!ssoConfigured || signingIn">
+        <i class="bi" ng-class="signingIn ? 'bi-arrow-repeat omw-spin' : 'bi-microsoft'" aria-hidden="true"></i>
+        <span>{{signingIn ? 'Redirecting…' : 'Sign in with Comcast SSO'}}</span>
+      </button>
+      <p class="omw-login-hint" ng-if="!ssoConfigured" role="status">SSO is not set up on this server yet.</p>
+      <p class="omw-login-hint omw-text-bad" ng-if="authError" role="alert">{{authError}}</p>
+
+      <div class="omw-login-or" ng-if="localEnabled" aria-hidden="true">or</div>
+      <button type="button" class="omw-btn omw-btn-soft omw-btn-block" ng-if="localEnabled" ng-click="ui.localOpen = true" aria-haspopup="dialog">
+        Use a team account
+      </button>
+    </section>
+  </div>
 
   <footer class="omw-login-foot">
     <span class="omw-stripe" aria-hidden="true"></span>
