@@ -28,6 +28,9 @@ Rules:
   `--status-text` and `--status-soft`: green, yellow, red and grey.
 - **Everything else is neutral.** Surfaces, borders and text use the neutral tokens (`--surface`, `--border`,
   `--text`, `--text-muted`…), which switch for dark mode.
+- **The sign-in page is a blue sky.** Its `--login-*` tokens are tints of Comcast blue only: a light-blue gradient,
+  blue dot grid and orbit rings, two soft blue glows and a white card with a blue-tinted shadow. In dark mode the
+  same tokens become deep navy.
 
 ## Type, shape, depth
 

@@ -48,6 +48,21 @@
     --backdrop: rgba(11, 13, 18, .42);
     --grid-dot: #cfd4dc;
 
+    /* ---- Sign-in sky: tints of Comcast blue only ---- */
+    --login-top: #f4faff;
+    --login-mid: #e2f1fb;
+    --login-bottom: #cae4f6;
+    --login-dot: #a3cdea;
+    --login-ring: #b0d6ef;
+    --login-ring-faint: #c6e2f4;
+    --login-glow: rgba(0, 137, 208, .22);
+    --login-halo: rgba(255, 255, 255, .9);
+    --login-card: #ffffff;
+    --login-border: #cfe5f4;
+    --login-text: #3b5a72;
+    --login-shadow: 0 44px 90px -40px rgba(0, 94, 143, .5), 0 14px 32px -20px rgba(0, 94, 143, .28);
+    --login-backdrop: rgba(6, 52, 88, .3);
+
     /* ---- Action: Comcast blue, deepened so white text on it passes WCAG AA ---- */
     --primary: #0072ad;          /* links, icons, focus */
     --primary-fill: #0072ad;     /* filled buttons */
@@ -95,6 +110,19 @@
     --text-faint: #667085;
     --backdrop: rgba(0, 0, 0, .62);
     --grid-dot: #262c38;
+    --login-top: #0e2d4a;
+    --login-mid: #081d32;
+    --login-bottom: #04111e;
+    --login-dot: #1b3d5c;
+    --login-ring: #21496b;
+    --login-ring-faint: #183652;
+    --login-glow: rgba(0, 137, 208, .3);
+    --login-halo: rgba(0, 137, 208, .16);
+    --login-card: #0b1d2f;
+    --login-border: #1e3e5c;
+    --login-text: #9cbad2;
+    --login-shadow: 0 44px 90px -30px rgba(0, 0, 0, .8), 0 0 0 1px rgba(0, 137, 208, .08);
+    --login-backdrop: rgba(2, 10, 20, .6);
     --primary: #5cc0f2;
     --primary-fill: #0079b8;
     --primary-fill-hover: #0089d0;
