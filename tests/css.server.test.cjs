@@ -28,8 +28,8 @@ test('app.css holds no colour values, only theme variables', () => {
 test('every variable app.css uses is defined', () => {
     const theme = css('theme.css') + css('app.css');
     const defined = new Set([...theme.matchAll(/(--[\w-]+)\s*:/g)].map((match) => match[1]));
-    // Set at run time by the pointer-glow directive, and inline in login.html for the orbiting dots.
-    ['--mx', '--my', '--angle'].forEach((name) => defined.add(name));
+    // Set at run time by the pointer-glow directive.
+    ['--mx', '--my'].forEach((name) => defined.add(name));
     const used = new Set([...withoutComments(css('app.css')).matchAll(/var\((--[\w-]+)/g)].map((match) => match[1]));
     const missing = [...used].filter((name) => !defined.has(name));
     assert.deepStrictEqual(missing, []);
@@ -42,4 +42,10 @@ test('the brand palette is the six Comcast colours', () => {
     assert.deepStrictEqual(brand, {
         yellow: '#fcb711', orange: '#f37021', red: '#cc004c', purple: '#6460aa', blue: '#0089d0', green: '#0db14b'
     });
+});
+
+test('the sign-in painting takes its colours from the theme', () => {
+    const script = fs.readFileSync(path.join(__dirname, '..', 'src', 'app', 'components', 'login', 'paint-sky.directive.js'), 'utf8');
+    assert.doesNotMatch(script, /#[0-9a-f]{3,8}\b|\brgba?\(|\bhsla?\(/i, 'Read colours from theme variables instead');
+    assert.match(script, /'--brand-' \+ tone/);
 });

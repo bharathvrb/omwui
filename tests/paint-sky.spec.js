@@ -1,0 +1,56 @@
+'use strict';
+
+describe('omwPaintSky (the painted sign-in sky)', function() {
+    // The theme stylesheet is not loaded in these tests, so give the painting its colours here.
+    var THEME = {
+        '--brand-yellow': '#fcb711', '--brand-orange': '#f37021', '--brand-red': '#cc004c',
+        '--brand-purple': '#6460aa', '--brand-blue': '#0089d0', '--brand-green': '#0db14b',
+        '--white': '#ffffff', '--brand-ink': '#0b0d12'
+    };
+    var host;
+
+    beforeEach(module('omwPortal'));
+    beforeEach(function() {
+        Object.keys(THEME).forEach(function(name) { document.documentElement.style.setProperty(name, THEME[name]); });
+    });
+    afterEach(function() {
+        Object.keys(THEME).forEach(function(name) { document.documentElement.style.removeProperty(name); });
+        if (host) host.remove();
+        host = null;
+    });
+
+    function compile($compile, $rootScope) {
+        host = angular.element('<div class="omw-login" style="position:relative;width:480px;height:600px">' +
+            '<section class="omw-login-card" style="width:200px;height:160px"></section>' +
+            '<canvas omw-paint-sky></canvas></div>');
+        document.body.appendChild(host[0]);
+        var scope = $rootScope.$new();
+        $compile(host)(scope);
+        return scope;
+    }
+
+    function paintedPixels() {
+        var canvas = host[0].querySelector('canvas');
+        var pixels = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
+        var painted = 0;
+        for (var i = 3; i < pixels.length; i += 4) if (pixels[i]) painted++;
+        return painted;
+    }
+
+    it('animates while the sign-in page is open and stops when it closes', inject(function($compile, $rootScope, $window) {
+        spyOn($window, 'requestAnimationFrame').and.returnValue(42);
+        spyOn($window, 'cancelAnimationFrame');
+        var scope = compile($compile, $rootScope);
+        expect($window.requestAnimationFrame).toHaveBeenCalledTimes(1);
+        scope.$destroy();
+        expect($window.cancelAnimationFrame).toHaveBeenCalledWith(42);
+    }));
+
+    it('paints one still picture, with no animation, when the person prefers reduced motion', inject(function($compile, $rootScope, $window) {
+        spyOn($window, 'matchMedia').and.returnValue({ matches: true });
+        spyOn($window, 'requestAnimationFrame');
+        compile($compile, $rootScope);
+        expect($window.requestAnimationFrame).not.toHaveBeenCalled();
+        expect(paintedPixels()).toBeGreaterThan(0);
+    }));
+});

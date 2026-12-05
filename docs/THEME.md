@@ -28,9 +28,10 @@ Rules:
   `--status-text` and `--status-soft`: green, yellow, red and grey.
 - **Everything else is neutral.** Surfaces, borders and text use the neutral tokens (`--surface`, `--border`,
   `--text`, `--text-muted`…), which switch for dark mode.
-- **The sign-in page is a blue sky.** Its `--login-*` tokens are tints of Comcast blue only: a light-blue gradient,
-  blue dot grid and orbit rings, two soft blue glows and a white card with a blue-tinted shadow. In dark mode the
-  same tokens become deep navy.
+- **The sign-in page is a blue sky, painted live.** Its `--login-*` tokens are tints of Comcast blue only: a
+  light-blue gradient, a blue dot grid, two soft blue glows and a frosted card with a blue-tinted shadow (deep navy
+  in dark mode). Over it, `omw-paint-sky` paints ribbons in the six brand colours, which it reads from the
+  `--brand-*` variables at run time; the script itself holds no colour (a test checks).
 
 ## Type, shape, depth
 
