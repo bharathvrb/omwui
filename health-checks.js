@@ -3,14 +3,22 @@
 const fs = require('node:fs');
 const http = require('node:http');
 const https = require('node:https');
+const dataStores = require('./data-store-probes');
 
 // Production pulse: the server checks each service listed in health-checks.json and the home page shows
 // the result. Checks run on demand (when a signed-in person asks and the last result is older than the
 // interval), so nothing is called while nobody is looking. The browser never calls a service itself.
+//
+// An entry is one of three types:
+//   http (the default)  a health URL, such as Spring Boot's /actuator/health
+//   mongodb, redis      a data store; "connection" names the environment variable that holds its connection
+//                       string (with the monitoring user's password), set with `cf set-env`, never in the file
 const MAX_SERVICES = 50;
 const MAX_BODY_BYTES = 16 * 1024;
 const HISTORY = 30;
 const ID = /^[a-z0-9][a-z0-9-]{0,47}$/;
+const ENV_NAME = /^[A-Z][A-Z0-9_]{2,63}$/;
+const TYPES = { http: 'HTTP', mongodb: dataStores.KINDS.mongodb.label, redis: dataStores.KINDS.redis.label };
 
 function json(res, status, value) {
     res.statusCode = status;
@@ -29,7 +37,7 @@ function positive(value, fallback, min, max) {
 }
 
 // Validates the list once at startup. A bad entry is skipped with a warning; the rest still run.
-function parseServices(list, { allowHttp = false, warn = console.warn } = {}) {
+function parseServices(list, { allowHttp = false, warn = console.warn, environment = process.env } = {}) {
     if (!Array.isArray(list)) {
         if (list !== undefined) warn('[health] health-checks.json must hold an array of services; none are checked.');
         return [];
@@ -44,6 +52,34 @@ function parseServices(list, { allowHttp = false, warn = console.warn } = {}) {
         if (!entry || typeof entry !== 'object') return warn(where + 'skipped, not an object.');
         const id = typeof entry.id === 'string' && ID.test(entry.id) ? entry.id : null;
         const name = text(entry.name, 60);
+        const type = entry.type === undefined ? 'http' : entry.type;
+        if (!TYPES[type]) return warn(where + 'skipped, type must be http, mongodb or redis.');
+        if (type !== 'http') {
+            const variable = typeof entry.connection === 'string' && ENV_NAME.test(entry.connection) ? entry.connection : null;
+            if (!id || !name || !variable) {
+                return warn(where + 'skipped, a ' + type + ' entry needs an id (a-z, 0-9, -), a name and "connection": ' +
+                    'the NAME of an environment variable (A-Z, 0-9, _) that holds the connection string.');
+            }
+            if (seen.has(id)) return warn(where + 'skipped, the id "' + id + '" is used twice.');
+            const connection = environment[variable];
+            let missing = null;
+            if (!connection) missing = 'Set ' + variable + ' on the server';
+            else if (!dataStores.schemeOk(type, connection)) missing = variable + ' is not a ' + TYPES[type] + ' connection string';
+            if (missing) warn(where + id + ': ' + missing + '; it shows as not connected.');
+            seen.add(id);
+            services.push({
+                id,
+                name,
+                type,
+                group: text(entry.group, 40) || 'Data stores',
+                environment: text(entry.environment, 24) || 'Production',
+                dashboardUrl: /^https:\/\//.test(entry.dashboardUrl || '') ? entry.dashboardUrl : null,
+                host: missing ? null : dataStores.hostsOf(connection),
+                connection: missing ? null : connection,
+                missing
+            });
+            return;
+        }
         let url = null;
         try {
             const parsed = new URL(entry.url);
@@ -62,9 +98,11 @@ function parseServices(list, { allowHttp = false, warn = console.warn } = {}) {
         services.push({
             id,
             name,
+            type,
             group: text(entry.group, 40) || 'Services',
             environment: text(entry.environment, 24) || 'Production',
             dashboardUrl: /^https:\/\//.test(entry.dashboardUrl || '') ? entry.dashboardUrl : null,
+            host: url.host,
             url
         });
     });
@@ -129,7 +167,7 @@ function probe(service, { timeoutMs, slowMs, now }) {
                 if (status === 'up' && reported) status = reported;
                 const latency = now() - started;
                 if (status === 'up' && latency > slowMs) status = 'degraded';
-                done({ status, httpStatus: code, detail: status === 'down' ? 'HTTP ' + code : null });
+                done({ status, httpStatus: code, detail: status === 'down' ? 'HTTP ' + code : null, facts: [{ label: 'HTTP', value: String(code) }] });
             });
         });
         request.on('timeout', () => {
@@ -140,12 +178,23 @@ function probe(service, { timeoutMs, slowMs, now }) {
     });
 }
 
+// Runs the check for one service. Data store probes can be swapped in tests (options.probes).
+function check(service, settings, probes) {
+    if (service.type === 'http') return probe(service, settings);
+    if (service.missing) return Promise.resolve({ at: settings.now(), status: 'unknown', latencyMs: null, detail: service.missing, facts: [] });
+    return Promise.resolve()
+        .then(() => (probes[service.type] || dataStores[service.type])(service, settings))
+        .catch(() => ({ status: 'down', latencyMs: null, detail: 'Check failed', facts: [] }))
+        .then(result => ({ at: settings.now(), ...result }));
+}
+
 function createHealthChecks(options = {}) {
     const environment = options.environment || process.env;
     const now = options.now || Date.now;
     const warn = options.warn || console.warn;
-    const services = options.services ? parseServices(options.services, { allowHttp: !!options.allowHttp, warn }) :
-        loadServices(options.file, { allowHttp: environment.OMW_HEALTH_ALLOW_HTTP === 'true', warn });
+    const probes = options.probes || {};
+    const services = options.services ? parseServices(options.services, { allowHttp: !!options.allowHttp, warn, environment }) :
+        loadServices(options.file, { allowHttp: environment.OMW_HEALTH_ALLOW_HTTP === 'true', warn, environment });
     const settings = {
         intervalMs: positive(options.intervalSeconds || environment.OMW_HEALTH_INTERVAL_SECONDS, 60, 15, 3600) * 1000,
         timeoutMs: positive(options.timeoutMs || environment.OMW_HEALTH_TIMEOUT_MS, 5000, 500, 30000),
@@ -157,7 +206,7 @@ function createHealthChecks(options = {}) {
 
     function refresh() {
         if (!running) {
-            running = Promise.all(services.map(service => probe(service, { ...settings, now }).then(result => {
+            running = Promise.all(services.map(service => check(service, { ...settings, now }, probes).then(result => {
                 const list = history.get(service.id);
                 list.push(result);
                 if (list.length > HISTORY) list.shift();
@@ -178,19 +227,26 @@ function createHealthChecks(options = {}) {
             services: services.map(service => {
                 const list = history.get(service.id);
                 const latest = list[list.length - 1] || null;
-                const up = list.filter(item => item.status !== 'down').length;
+                // Checks that could not run (no connection string) count neither way.
+                const known = list.filter(item => item.status !== 'unknown');
+                const up = known.filter(item => item.status !== 'down').length;
                 return {
                     id: service.id,
                     name: service.name,
+                    type: service.type,
+                    kind: TYPES[service.type],
                     group: service.group,
                     environment: service.environment,
-                    host: service.url.host,
+                    host: service.host,
                     dashboardUrl: service.dashboardUrl,
                     status: latest ? latest.status : 'unknown',
                     latencyMs: latest ? latest.latencyMs : null,
-                    httpStatus: latest ? latest.httpStatus : null,
-                    detail: latest ? latest.detail : null,
-                    availability: list.length ? Math.round(up / list.length * 1000) / 10 : null,
+                    httpStatus: latest && latest.httpStatus !== undefined ? latest.httpStatus : null,
+                    detail: latest ? latest.detail : service.missing || null,
+                    // What the server measured, as label/value pairs (HTTP code; role, memory, connections…).
+                    facts: latest && Array.isArray(latest.facts) ? latest.facts : [],
+                    version: latest && latest.version || null,
+                    availability: known.length ? Math.round(up / known.length * 1000) / 10 : null,
                     history: list.map(item => ({ at: item.at, status: item.status, latencyMs: item.latencyMs }))
                 };
             })
