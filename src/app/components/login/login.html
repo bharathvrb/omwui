@@ -1,6 +1,6 @@
 <div class="omw-login" ng-class="{'is-leaving': signingIn || localSigningIn}">
-  <!-- One side: the six Comcast colours, full width, one band each; they fill the side from the bottom when the page opens. -->
-  <div class="omw-login-art"><omw-bands></omw-bands></div>
+  <!-- One side: the six Comcast colours, full width, one band each; they pour in from the left when the page opens. -->
+  <div class="omw-login-art"><omw-bands busy="signingIn || localSigningIn"></omw-bands></div>
 
   <!-- The other side: white, with the sign-in box. -->
   <div class="omw-login-side">

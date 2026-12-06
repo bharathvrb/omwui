@@ -46,7 +46,7 @@ test('the brand palette is the six Comcast colours', () => {
 
 test('the sign-in side shows the six Comcast colours in the order of the brand stripe', () => {
     const page = fs.readFileSync(path.join(__dirname, '..', 'src', 'app', 'components', 'login', 'login.html'), 'utf8');
-    assert.ok(page.includes('<omw-bands></omw-bands>'), 'login.html has the colour side');
+    assert.match(page, /<omw-bands[^>]*><\/omw-bands>/, 'login.html has the colour side');
     const bands = fs.readFileSync(path.join(__dirname, '..', 'src', 'app', 'components', 'login', 'bands.directive.js'), 'utf8');
     const tones = bands.match(/var TONES = \[([^\]]*)\]/);
     assert.ok(tones, 'bands.directive.js lists its colours');

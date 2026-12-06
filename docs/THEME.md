@@ -32,11 +32,14 @@ Rules:
 - **Everything else is neutral.** Surfaces, borders and text use the neutral tokens (`--surface`, `--border`,
   `--text`, `--text-muted`…), which switch for dark mode.
 - **The sign-in page is split in two.** One side holds the six brand colours as solid, full-width horizontal bands, in
-  the order of the brand stripe (a test checks), and nothing else. When the page opens they fill the side like liquid
-  poured in from the left: each colour flows slowly across its band with a wave on its front edge, one a moment after
-  the other, and the waves run off the far edge, leaving straight, hard-edged bands like the stripe. While sign-in is
-  under way the colours draw back a little and their edges ripple quickly, as a progress sign. With reduced motion the
-  bands are simply there.
+  the order of the brand stripe (a test checks), and nothing else. When the page opens they pour in from the left as
+  one smooth body of liquid: a soft wavy front, leaning so the top colour leads, and lines between the colours that
+  sway as they flow (most near the front), then calm down like settling water into straight, hard-edged bands. While
+  sign-in is under way the colours draw back a little and ripple gently. With reduced motion the bands are simply there.
+- **How the motion is made.** The bands are drawn as SVG, one frame at a time (`bands.directive.js`). The motion is
+  worked out from the clock, so it runs at the same speed at any frame rate and a slow frame never makes it jump; the
+  pour eases in slowly and out gently (a cubic-bezier curve), and the swaying dies away exponentially, like a damped
+  spring. Only the bands are redrawn, and the drawing stops once they are still.
 - **The other side is white** (`--login-bg`: `--surface` in light mode, the page background `--bg` in dark mode) and
   holds the sign-in box: the same surface, border, corner radius, type and buttons as the home page's cards, with a
   soft shadow (`--login-shadow`). On phones the colours sit on top and the box below.
