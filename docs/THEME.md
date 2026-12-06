@@ -20,8 +20,8 @@ build if a colour value is written into it.
 Rules:
 
 - **Solid colours only.** Brand colours are never blended into each other. The six appear together only
-  as the brand stripe (`--brand-stripe`, six hard-edged bands) at the top of the home page and in the sign-in
-  footer.
+  as the brand stripe (`--brand-stripe`, six hard-edged bands) at the top of every page, in the sign-in
+  footer, and as the bands of the sign-in page.
 - **One colour per area.** Each area of the catalog owns one tone. Add `tone-blue`, `tone-red` and so on to an
   element; it sets `--tone` (the solid colour), `--tone-text` (readable text in that colour), `--on-tone`
   (icon colour on a solid tile) and `--tone-soft` (a tint for backgrounds). `tone-ink` is for outside brands that are
@@ -31,14 +31,13 @@ Rules:
   primary blue.
 - **Everything else is neutral.** Surfaces, borders and text use the neutral tokens (`--surface`, `--border`,
   `--text`, `--text-muted`…), which switch for dark mode.
-- **The sign-in page is plain white, painted live.** Its background is `--login-bg`: white (`--surface`) in light
-  mode and the home page's background (`--bg`) in dark mode. Over it, `omw-paint-sky` paints ribbons in the six
-  brand colours, which it reads from the `--brand-*` variables at run time; the script itself holds no colour
-  (a test checks).
-- **The sign-in panel is the Orion mark, the team name and a home-page card.** The card uses the same surface,
-  border, corner radius, type and buttons as the cards and pop-ups on the home page, with a soft shadow
-  (`--login-shadow`) to lift it off the white. The panel holds still; the paint pours out from behind it when the
-  page opens, drifts round it, and rushes outwards when sign-in starts.
+- **The sign-in page is split in two.** One side holds the six brand colours as full-width horizontal bands, in the
+  order of the brand stripe (a test checks), each sweeping in from the left a moment after the one above. The bands
+  are solid and hard-edged, like the stripe; the only thing over them is a soft white light that passes now and then
+  (quickly while sign-in is under way) and the team's name on a `--brand-ink` plate, which reads on every colour.
+- **The other side is white** (`--login-bg`: `--surface` in light mode, the page background `--bg` in dark mode) and
+  holds the sign-in box: the same surface, border, corner radius, type and buttons as the home page's cards, with a
+  soft shadow (`--login-shadow`). On phones the colours sit on top and the box below.
 
 ## Type, shape, depth
 

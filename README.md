@@ -11,7 +11,7 @@ runbooks, see **live production health** (services, MongoDB and Redis) and the t
 ![Production page](docs/screenshots/production.webp)
 ![GitHub page](docs/screenshots/github.webp)
 
-[Watch the sign-in animation](docs/screenshots/sign-in-painting.mp4) · [Watch a tour of the pages](docs/screenshots/pages-tour.mp4)
+[Watch the sign-in animation](docs/screenshots/sign-in.mp4) · [Watch a tour of the pages](docs/screenshots/pages-tour.mp4)
 
 <details>
 <summary>More screenshots: Tools, service details, search, dark theme, phone</summary>
@@ -33,7 +33,7 @@ The services, databases and repositories in these screenshots are test stand-ins
 
 | You want to… | The portal gives you… |
 | --- | --- |
-| Get in | **Sign in with Comcast SSO** (Microsoft Entra ID). An optional team username and password works alongside it. The sign-in page is plain white, painted live in the six Comcast colours around the Orion mark and a card that matches the home page: ribbons drift past, the pointer paints, a click splashes, and the paint rushes outwards when sign-in starts. With reduced motion it is a still painting. |
+| Get in | **Sign in with Comcast SSO** (Microsoft Entra ID). An optional team username and password works alongside it. The sign-in page is split in two, like the Quote Management UI: one side is the six Comcast colours, one full-width band each, sweeping in one after another, with the team's name on an ink plate; the other side is white with the sign-in box. A soft light passes over the colours, and runs quickly while sign-in is under way. On phones the colours sit on top. With reduced motion the colours are simply there. |
 | See the day at a glance | **Home**: favorites, the areas of the catalog, production and GitHub at a glance, help and clocks, on one screen. Each card leads to its page. |
 | Open a tool fast | **Favorites**: star any tool and it joins the row at the top of Home. Until then it shows the suggested quick links. |
 | Find anything | **Search**: press **Ctrl K** (⌘ K on a Mac) or **/** anywhere. It finds tools, wiki pages and dashboards (titles, tags, descriptions, initials: "pd" finds Production dashboards) and the portal's pages; arrow keys and Enter open it. |
@@ -358,7 +358,7 @@ src/
   assets/brand/         Comcast logo files go here
   app/app.js            routes (home, tools/:area, production, github), navigation, session handling, keyboard shortcuts
   app/services/         auth, portal catalog (search, pins, recents), health, GitHub, live-store (one shared, live copy per source)
-  app/components/       login (with the live painting), home, tools, production, github,
+  app/components/       login (split screen with the colour bands), home, tools, production, github,
                         shared (brand logo, Orion mark, pull request glyph, search, sparkline and ring, formats, menu, pop-ups, pointer glow)
 tests/                  *.spec.js (browser) and *.server.test.cjs (server)
 docs/THEME.md           the theme rules

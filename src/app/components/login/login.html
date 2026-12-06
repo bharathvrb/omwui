@@ -1,19 +1,24 @@
-<div class="omw-login">
-  <canvas class="omw-paint" omw-paint-sky="signingIn || localSigningIn" aria-hidden="true"></canvas>
-
-  <header class="omw-login-top">
-    <omw-brand-logo></omw-brand-logo>
-    <button type="button" class="omw-icon-btn" ng-click="cycleTheme()" aria-label="Theme: {{themePreference}}" title="Theme: {{themePreference}}">
-      <i class="bi" ng-class="themeIcon()" aria-hidden="true"></i>
-    </button>
-  </header>
-
-  <div class="omw-login-panel">
+<div class="omw-login" ng-class="{'is-leaving': signingIn || localSigningIn}">
+  <!-- One side: the six Comcast colours, full width, one band each; they sweep in when the page opens. -->
+  <div class="omw-login-art">
+    <div class="omw-bands" aria-hidden="true">
+      <span class="tone-yellow"></span><span class="tone-orange"></span><span class="tone-red"></span><span class="tone-purple"></span><span class="tone-blue"></span><span class="tone-green"></span>
+    </div>
     <div class="omw-login-brand">
-      <omw-orion-mark class="omw-mark-tile omw-mark-lg"></omw-orion-mark>
+      <omw-orion-mark></omw-orion-mark>
       <strong>{{team.name}}</strong>
       <span>{{team.tagline}}</span>
     </div>
+  </div>
+
+  <!-- The other side: white, with the sign-in box. -->
+  <div class="omw-login-side">
+    <header class="omw-login-top">
+      <omw-brand-logo></omw-brand-logo>
+      <button type="button" class="omw-icon-btn" ng-click="cycleTheme()" aria-label="Theme: {{themePreference}}" title="Theme: {{themePreference}}">
+        <i class="bi" ng-class="themeIcon()" aria-hidden="true"></i>
+      </button>
+    </header>
 
     <section class="omw-login-card" aria-labelledby="signin-title">
       <h1 id="signin-title">Sign in</h1>
@@ -33,12 +38,12 @@
         Use a team account
       </button>
     </section>
-  </div>
 
-  <footer class="omw-login-foot">
-    <span class="omw-stripe" aria-hidden="true"></span>
-    <span>Comcast · Internal</span>
-  </footer>
+    <footer class="omw-login-foot">
+      <span class="omw-stripe" aria-hidden="true"></span>
+      <span>Comcast · Internal</span>
+    </footer>
+  </div>
 
   <dialog class="omw-dialog omw-dialog-sm" omw-dialog="ui.localOpen" aria-labelledby="local-title">
     <form class="omw-dialog-body" name="localForm" ng-submit="signInLocal()" novalidate>
