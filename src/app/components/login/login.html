@@ -1,13 +1,6 @@
 <div class="omw-login" ng-class="{'is-leaving': signingIn || localSigningIn}">
-  <!-- One side: the six Comcast colours rise from the bottom as soft layers, each edged with a line in its exact colour. -->
-  <div class="omw-login-art">
-    <omw-tide></omw-tide>
-    <div class="omw-login-brand">
-      <omw-orion-mark class="omw-mark-tile omw-mark-lg"></omw-orion-mark>
-      <strong>{{team.name}}</strong>
-      <span>{{team.tagline}}</span>
-    </div>
-  </div>
+  <!-- One side: the six Comcast colours, full width, one band each; they fill the side from the bottom when the page opens. -->
+  <div class="omw-login-art"><omw-bands></omw-bands></div>
 
   <!-- The other side: white, with the sign-in box. -->
   <div class="omw-login-side">

@@ -33,7 +33,7 @@ The services, databases and repositories in these screenshots are test stand-ins
 
 | You want to… | The portal gives you… |
 | --- | --- |
-| Get in | **Sign in with Comcast SSO** (Microsoft Entra ID). An optional team username and password works alongside it. The sign-in page is split in two, like the Quote Management UI: one side is the six Comcast colours as light, layered waves (a soft tint of each colour edged with a line in the exact colour) that rise from the bottom one after another, with the team's name on a frosted plate; the other side is white with the sign-in box. The waves drift slowly, and quickly while sign-in is under way. On phones the colours sit on top. With reduced motion the colours are simply there. |
+| Get in | **Sign in with Comcast SSO** (Microsoft Entra ID). An optional team username and password works alongside it. The sign-in page is split in two, like the Quote Management UI: one side is the six Comcast colours, one solid full-width band each, which fill the side like liquid: each colour rises from the bottom with a wave on its surface, and the waves calm into straight bands once it is full. The other side is white with the sign-in box. While sign-in is under way the waves come back and run quickly. On phones the colours sit on top. With reduced motion the colours are simply there. |
 | See the day at a glance | **Home**: favorites, the areas of the catalog, production and GitHub at a glance, help and clocks, on one screen. Each card leads to its page. |
 | Open a tool fast | **Favorites**: star any tool and it joins the row at the top of Home. Until then it shows the suggested quick links. |
 | Find anything | **Search**: press **Ctrl K** (⌘ K on a Mac) or **/** anywhere. It finds tools, wiki pages and dashboards (titles, tags, descriptions, initials: "pd" finds Production dashboards) and the portal's pages; arrow keys and Enter open it. |
@@ -358,7 +358,7 @@ src/
   assets/brand/         Comcast logo files go here
   app/app.js            routes (home, tools/:area, production, github), navigation, session handling, keyboard shortcuts
   app/services/         auth, portal catalog (search, pins, recents), health, GitHub, live-store (one shared, live copy per source)
-  app/components/       login (split screen with the rising colour layers), home, tools, production, github,
+  app/components/       login (split screen with the colour bands), home, tools, production, github,
                         shared (brand logo, Orion mark, pull request glyph, search, sparkline and ring, formats, menu, pop-ups, pointer glow)
 tests/                  *.spec.js (browser) and *.server.test.cjs (server)
 docs/THEME.md           the theme rules
