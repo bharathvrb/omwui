@@ -142,6 +142,9 @@ angular.module('omwPortal')
                     dialog.removeEventListener('close', closed);
                     dialog.removeEventListener('click', onClick);
                     if (dialog.open) dialog.close();
+                    // A dialog that goes away while open (the page changed, as after the team-account sign-in) fires no
+                    // close handler any more: lift the page's scroll lock unless another dialog is still open.
+                    if (!$document[0].querySelector('dialog[open]')) $document[0].documentElement.classList.remove('omw-has-dialog');
                 });
             }
         };
