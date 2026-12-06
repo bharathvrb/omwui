@@ -11,7 +11,7 @@ runbooks, see **live production health** (services, MongoDB and Redis) and the t
 ![Production page](docs/screenshots/production.webp)
 ![GitHub page](docs/screenshots/github.webp)
 
-[Watch the sign-in animation](docs/screenshots/sign-in.mp4) · [Watch a tour of the pages](docs/screenshots/pages-tour.mp4)
+[Watch the sign-in animation](docs/screenshots/sign-in.mp4) · [Watch the full tour](docs/screenshots/ui-tour.mp4) (sign-in, Home, Tools, Production, GitHub, search, dark mode, phone)
 
 <details>
 <summary>More screenshots: Tools, service details, search, dark theme, phone</summary>
