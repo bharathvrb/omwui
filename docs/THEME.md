@@ -21,7 +21,7 @@ Rules:
 
 - **Solid colours only.** Brand colours are never blended into each other. The six appear together only
   as the brand stripe (`--brand-stripe`, six hard-edged bands) at the top of every page, in the sign-in
-  footer, and as the bands of the sign-in page.
+  footer, and as the layers of the sign-in page.
 - **One colour per area.** Each area of the catalog owns one tone. Add `tone-blue`, `tone-red` and so on to an
   element; it sets `--tone` (the solid colour), `--tone-text` (readable text in that colour), `--on-tone`
   (icon colour on a solid tile) and `--tone-soft` (a tint for backgrounds). `tone-ink` is for outside brands that are
@@ -31,10 +31,12 @@ Rules:
   primary blue.
 - **Everything else is neutral.** Surfaces, borders and text use the neutral tokens (`--surface`, `--border`,
   `--text`, `--text-muted`…), which switch for dark mode.
-- **The sign-in page is split in two.** One side holds the six brand colours as full-width horizontal bands, in the
-  order of the brand stripe (a test checks), each sweeping in from the left a moment after the one above. The bands
-  are solid and hard-edged, like the stripe; the only thing over them is a soft white light that passes now and then
-  (quickly while sign-in is under way) and the team's name on a `--brand-ink` plate, which reads on every colour.
+- **The sign-in page is split in two.** One side holds the six brand colours as stacked layers, in the order of the
+  brand stripe from the top (a test checks). Each layer is a light tint of its colour (17 % of the colour on
+  `--login-bg`, so it is pale in light mode and deep in dark mode), and its wavy top edge is a thin line in the exact
+  colour: the colours stay exact, the side stays light. The layers rise from the bottom one after another, like liquid
+  filling a glass, then the waves drift slowly side to side (quickly while sign-in is under way). The team's name sits
+  on a frosted white plate with the Orion mark in its ink tile.
 - **The other side is white** (`--login-bg`: `--surface` in light mode, the page background `--bg` in dark mode) and
   holds the sign-in box: the same surface, border, corner radius, type and buttons as the home page's cards, with a
   soft shadow (`--login-shadow`). On phones the colours sit on top and the box below.

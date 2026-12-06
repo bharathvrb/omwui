@@ -46,9 +46,11 @@ test('the brand palette is the six Comcast colours', () => {
 
 test('the sign-in side shows the six Comcast colours in the order of the brand stripe', () => {
     const page = fs.readFileSync(path.join(__dirname, '..', 'src', 'app', 'components', 'login', 'login.html'), 'utf8');
-    const bands = page.match(/<div class="omw-bands"[^>]*>([\s\S]*?)<\/div>/);
-    assert.ok(bands, 'login.html has the colour bands');
-    assert.deepStrictEqual([...bands[1].matchAll(/tone-(\w+)/g)].map((match) => match[1]),
+    assert.ok(page.includes('<omw-tide></omw-tide>'), 'login.html has the colour side');
+    const tide = fs.readFileSync(path.join(__dirname, '..', 'src', 'app', 'components', 'login', 'tide.directive.js'), 'utf8');
+    const tones = tide.match(/var TONES = \[([^\]]*)\]/);
+    assert.ok(tones, 'tide.directive.js lists its colours');
+    assert.deepStrictEqual([...tones[1].matchAll(/'(\w+)'/g)].map((match) => match[1]),
         ['yellow', 'orange', 'red', 'purple', 'blue', 'green']);
     const theme = css('theme.css');
     const stripe = theme.match(/--brand-stripe:([\s\S]*?);/)[1];

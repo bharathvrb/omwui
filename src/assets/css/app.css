@@ -254,42 +254,48 @@ kbd {
 @starting-style { .omw-toast.is-visible { opacity: 0; transform: translate(-50%, 16px); } }
 
 /* ---------- Sign-in: split in two, like the Quote Management UI ----------
-   One side is the six Comcast colours, one full-width band each, in the order of the brand stripe. The bands sweep in
-   from the left one after another when the page opens, then a soft light passes over them now and then; while sign-in
-   is under way the light runs quickly, as a progress sign. The other side is white and holds the sign-in box. */
+   One side is the six Comcast colours (omw-tide): layers that rise from the bottom one after another, each a soft tint
+   of its colour edged with a thin wavy line in the exact colour, so the side stays light. The waves drift slowly, and
+   quickly while sign-in is under way, as a progress sign. The other side is white and holds the sign-in box. */
 .omw-login {
     display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); min-height: 100vh; min-height: 100dvh;
     background: var(--login-bg);
 }
-.omw-login-art { position: relative; overflow: hidden; display: grid; place-items: center; padding: 48px; }
-.omw-bands { position: absolute; inset: 0; display: grid; grid-template-rows: repeat(6, minmax(0, 1fr)); }
-.omw-bands span {
-    position: relative; overflow: hidden; background: var(--tone);
-    transform: scaleX(0); transform-origin: left center;
-    animation: omw-band-fill 1.1s cubic-bezier(.7, 0, .2, 1) calc(.15s + var(--band) * 90ms) forwards;
+.omw-login-art { position: relative; overflow: hidden; display: grid; place-items: center; padding: 48px; background: var(--login-bg); }
+.omw-tide { position: absolute; inset: 0; display: block; pointer-events: none; }
+/* Layer n reaches n/6 of the way up (leaving a little white above the top line) and runs 40 px below the edge so the
+   settling bounce never shows a gap. The first layer in the markup is the top colour and sits at the back. */
+.omw-tide-layer {
+    --tide: color-mix(in srgb, var(--tone) 17%, var(--login-bg));
+    position: absolute; left: 0; right: 0; bottom: -40px; height: calc(var(--level) * 100% / 6.5 + 40px);
+    background: var(--tide); transform: translateY(calc(100% + 60px));
+    animation: omw-tide-rise 1.3s cubic-bezier(.3, 1.25, .5, 1) var(--rise) forwards;
 }
-.omw-bands span:nth-child(1) { --band: 0; }
-.omw-bands span:nth-child(2) { --band: 1; }
-.omw-bands span:nth-child(3) { --band: 2; }
-.omw-bands span:nth-child(4) { --band: 3; }
-.omw-bands span:nth-child(5) { --band: 4; }
-.omw-bands span:nth-child(6) { --band: 5; }
-.omw-bands span::after {
-    content: ""; position: absolute; inset: 0; transform: translateX(-100%);
-    background: linear-gradient(100deg, transparent 25%, color-mix(in srgb, var(--white) 24%, transparent) 50%, transparent 75%);
-    animation: omw-band-sheen 7s ease-in-out calc(1.9s + var(--band) * 110ms) infinite;
+.omw-tide-layer:nth-child(1) { --level: 6; --rise: .9s;  --drift: 23s; }
+.omw-tide-layer:nth-child(2) { --level: 5; --rise: .75s; --drift: 17s; }
+.omw-tide-layer:nth-child(3) { --level: 4; --rise: .6s;  --drift: 21s; }
+.omw-tide-layer:nth-child(4) { --level: 3; --rise: .45s; --drift: 15s; }
+.omw-tide-layer:nth-child(5) { --level: 2; --rise: .3s;  --drift: 19s; }
+.omw-tide-layer:nth-child(6) { --level: 1; --rise: .15s; --drift: 13s; }
+.omw-tide-layer svg {
+    position: absolute; left: 0; bottom: calc(100% - 1px); width: 200%; height: 34px; overflow: visible;
+    animation: omw-tide-drift var(--drift) linear infinite;
 }
-.omw-login.is-leaving .omw-bands span::after { animation: omw-band-sheen 1.1s ease-in-out calc(var(--band) * 70ms) infinite; }
-/* The team's name on an ink plate over the bands, so it reads on every colour. */
+.omw-tide-layer:nth-child(even) svg { animation-direction: reverse; }
+.omw-tide-fill { fill: var(--tide); }
+.omw-tide-line { fill: none; stroke: var(--tone); stroke-width: 3; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.omw-login.is-leaving .omw-tide-layer svg { animation-duration: 2.4s; }
+/* The team's name on a frosted plate over the colours. */
 .omw-login-brand {
-    position: relative; display: grid; justify-items: center; padding: 30px 44px 28px; border-radius: 28px; text-align: center;
-    background: var(--brand-ink); color: var(--white);
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--white) 10%, transparent), 0 34px 70px -30px var(--brand-ink);
-    animation: omw-plate-in .7s var(--ease) 1.1s both;
+    position: relative; display: grid; justify-items: center; padding: 30px 46px 28px; border-radius: 28px; text-align: center;
+    border: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+    background: color-mix(in srgb, var(--surface) 80%, transparent); box-shadow: var(--login-shadow);
+    backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px) saturate(1.2);
+    animation: omw-plate-in .7s var(--ease) 1.35s both;
 }
-.omw-login-brand omw-orion-mark { width: 92px; height: 92px; padding: 4px 10px; margin-bottom: 14px; }
-.omw-login-brand strong { font-family: var(--font-display); font-size: 30px; font-weight: 800; letter-spacing: -.02em; line-height: 1.15; }
-.omw-login-brand span { margin-top: 4px; font-size: var(--text-md); font-weight: 600; color: color-mix(in srgb, var(--white) 70%, transparent); }
+.omw-login-brand .omw-orion-mark { margin-bottom: 14px; }
+.omw-login-brand strong { font-family: var(--font-display); font-size: 28px; font-weight: 800; letter-spacing: -.02em; line-height: 1.15; }
+.omw-login-brand span { margin-top: 4px; font-size: var(--text-md); font-weight: 600; color: var(--text-muted); }
 
 .omw-login-side { display: grid; grid-template-rows: auto 1fr auto; gap: 24px; min-width: 0; padding: 28px 40px; }
 .omw-login-top { display: flex; align-items: center; justify-content: space-between; }
@@ -810,8 +816,8 @@ omw-pull-glyph { display: inline-grid; place-items: center; flex: none; }
 @keyframes omw-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes omw-pop { from { opacity: 0; transform: translateY(8px) scale(.98); } to { opacity: 1; transform: none; } }
 @keyframes omw-slide { from { transform: translateX(40px); opacity: 0; } to { transform: none; opacity: 1; } }
-@keyframes omw-band-fill { to { transform: none; } }
-@keyframes omw-band-sheen { 0% { transform: translateX(-100%); } 30%, 100% { transform: translateX(100%); } }
+@keyframes omw-tide-rise { to { transform: none; } }
+@keyframes omw-tide-drift { to { transform: translateX(-50%); } }
 @keyframes omw-plate-in { from { opacity: 0; transform: translateY(14px) scale(.94); } to { opacity: 1; transform: none; } }
 @keyframes omw-sheet { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes omw-pop-star { 0% { transform: scale(.6); } 70% { transform: scale(1.25); } 100% { transform: scale(1); } }
@@ -907,8 +913,9 @@ omw-pull-glyph { display: inline-grid; place-items: center; flex: none; }
     /* Phones: the colours sit on top, the sign-in box below. */
     .omw-login { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
     .omw-login-art { min-height: 220px; padding: 28px 20px; }
-    .omw-login-brand { padding: 18px 26px 16px; border-radius: 22px; }
-    .omw-login-brand omw-orion-mark { width: 56px; height: 56px; margin-bottom: 8px; }
+    .omw-login-brand { padding: 16px 24px 14px; border-radius: 22px; }
+    .omw-login-brand .omw-orion-mark { width: 48px; height: 48px; padding: 6px 8px; border-radius: 14px; margin-bottom: 8px; }
+    .omw-tide-layer svg { height: 22px; }
     .omw-login-brand strong { font-size: 22px; }
     .omw-login-brand span { font-size: var(--text-sm); }
     .omw-login-side { grid-row: 2; padding: 20px 16px 24px; gap: 20px; }

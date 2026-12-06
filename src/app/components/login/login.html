@@ -1,11 +1,9 @@
 <div class="omw-login" ng-class="{'is-leaving': signingIn || localSigningIn}">
-  <!-- One side: the six Comcast colours, full width, one band each; they sweep in when the page opens. -->
+  <!-- One side: the six Comcast colours rise from the bottom as soft layers, each edged with a line in its exact colour. -->
   <div class="omw-login-art">
-    <div class="omw-bands" aria-hidden="true">
-      <span class="tone-yellow"></span><span class="tone-orange"></span><span class="tone-red"></span><span class="tone-purple"></span><span class="tone-blue"></span><span class="tone-green"></span>
-    </div>
+    <omw-tide></omw-tide>
     <div class="omw-login-brand">
-      <omw-orion-mark></omw-orion-mark>
+      <omw-orion-mark class="omw-mark-tile omw-mark-lg"></omw-orion-mark>
       <strong>{{team.name}}</strong>
       <span>{{team.tagline}}</span>
     </div>
