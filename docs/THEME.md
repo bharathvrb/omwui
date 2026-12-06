@@ -32,10 +32,11 @@ Rules:
 - **Everything else is neutral.** Surfaces, borders and text use the neutral tokens (`--surface`, `--border`,
   `--text`, `--text-muted`…), which switch for dark mode.
 - **The sign-in page is split in two.** One side holds the six brand colours as solid, full-width horizontal bands, in
-  the order of the brand stripe (a test checks), and nothing else. When the page opens they fill the side like
-  liquid: each colour rises from the bottom with a wave on its surface, one after another, and once the side is full
-  the waves calm into straight, hard-edged bands, like the stripe. While sign-in is under way the waves come back and
-  run quickly, as a progress sign. With reduced motion the bands are simply there.
+  the order of the brand stripe (a test checks), and nothing else. When the page opens they fill the side like liquid
+  poured in from the left: each colour flows slowly across its band with a wave on its front edge, one a moment after
+  the other, and the waves run off the far edge, leaving straight, hard-edged bands like the stripe. While sign-in is
+  under way the colours draw back a little and their edges ripple quickly, as a progress sign. With reduced motion the
+  bands are simply there.
 - **The other side is white** (`--login-bg`: `--surface` in light mode, the page background `--bg` in dark mode) and
   holds the sign-in box: the same surface, border, corner radius, type and buttons as the home page's cards, with a
   soft shadow (`--login-shadow`). On phones the colours sit on top and the box below.
